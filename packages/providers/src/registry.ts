@@ -14,6 +14,7 @@ import type {
   BarcodeProvider,
   CanadaPriceProvider,
   ExchangeRateProvider,
+  MultiSourceCanadaPriceProvider,
   ProviderCache,
   ProviderRegistry,
   USSalesTaxProvider,
@@ -47,6 +48,13 @@ import {
   createShoppingApiProvider,
 } from './canada-price/providers';
 import {
+  createAmazonCaProvider,
+  createGoogleShoppingProvider,
+  createMultiSourceCanadaPriceProvider,
+  createOpenPricesProvider,
+  createWalmartCaProvider,
+} from './canada-price/sources';
+import {
   createDemoVisionProvider,
   createEdgeVisionProvider,
   createUnavailableVisionProvider,
@@ -68,7 +76,19 @@ export interface RegistryConfig {
     readonly canadaPrice?: string | null;
     readonly usTax?: string | null;
     readonly vision?: boolean;
+    /**
+     * Named Canadian price sources the server reports as configured, e.g.
+     * ['amazon-ca', 'google-shopping']. Open Prices needs no credential and is
+     * enabled separately via `enableOpenPrices`.
+     */
+    readonly baselineSources?: readonly string[];
   };
+
+  /**
+   * Open Food Facts Open Prices needs no credential, so it is opt-out rather
+   * than opt-in. Defaults to enabled whenever the device is online.
+   */
+  readonly enableOpenPrices?: boolean;
 
   /* Host-supplied storage hooks. */
   readonly cache?: ProviderCache;
@@ -84,12 +104,18 @@ export interface RegistryConfig {
 }
 
 export function createProviderRegistry(config: RegistryConfig): ProviderRegistry {
+  // Built once and shared, so the registry's `canadaPrice` chain and the
+  // separately-exposed `multiSource` are the same instance rather than two
+  // independent fan-outs that would double the upstream request volume.
+  const multiSource = buildMultiSourceProvider(config);
+
   return {
     exchangeRate: buildExchangeRateProvider(config),
     salesTax: buildSalesTaxProvider(config),
     barcode: buildBarcodeProvider(config),
-    canadaPrice: buildCanadaPriceProvider(config),
+    canadaPrice: buildCanadaPriceProvider(config, multiSource),
     vision: buildVisionProvider(config),
+    multiSource,
     isDemoMode: config.demoMode,
   };
 }
@@ -189,7 +215,47 @@ function buildBarcodeProvider(config: RegistryConfig): BarcodeProvider {
   return chainBarcodeProviders(chain);
 }
 
-function buildCanadaPriceProvider(config: RegistryConfig): CanadaPriceProvider {
+/**
+ * Assembles the parallel baseline fan-out, or null when no source is available.
+ *
+ * Cross-source corroboration is only possible with two or more independent
+ * sources, so this returning null (or a single source) is exactly why a
+ * baseline may come back `single_source` rather than `corroborated`.
+ */
+function buildMultiSourceProvider(
+  config: RegistryConfig,
+): MultiSourceCanadaPriceProvider | null {
+  if (config.demoMode) return null;
+
+  const sources: CanadaPriceProvider[] = [];
+
+  if (config.functionsBaseUrl && config.isOnline) {
+    const proxy = {
+      endpoint: `${config.functionsBaseUrl}/canada-price`,
+      fetchImpl: config.fetchImpl,
+      getAuthHeader: config.getAuthHeader,
+    };
+    const enabled = config.enabledProviders?.baselineSources ?? [];
+
+    if (enabled.includes('amazon-ca')) sources.push(createAmazonCaProvider(proxy));
+    if (enabled.includes('walmart-ca')) sources.push(createWalmartCaProvider(proxy));
+    if (enabled.includes('google-shopping')) sources.push(createGoogleShoppingProvider(proxy));
+  }
+
+  // Open Prices is genuinely open data — no credential — so it is opt-out
+  // rather than opt-in, and needs no backend at all.
+  if (config.isOnline && config.enableOpenPrices !== false) {
+    sources.push(createOpenPricesProvider({ fetchImpl: config.fetchImpl }));
+  }
+
+  if (sources.length === 0) return null;
+  return createMultiSourceCanadaPriceProvider(sources) as MultiSourceCanadaPriceProvider;
+}
+
+function buildCanadaPriceProvider(
+  config: RegistryConfig,
+  multiSource: MultiSourceCanadaPriceProvider | null,
+): CanadaPriceProvider {
   const chain: CanadaPriceProvider[] = [];
 
   if (config.readManualCanadianPrice) {
@@ -203,6 +269,10 @@ function buildCanadaPriceProvider(config: RegistryConfig): CanadaPriceProvider {
     return chainCanadaPriceProviders(chain);
   }
 
+  if (multiSource) chain.push(multiSource);
+
+  // Generic single-vendor shopping API, for operators who have one aggregate
+  // feed rather than named per-retailer sources.
   const shopping = config.enabledProviders?.canadaPrice;
   if (shopping && config.functionsBaseUrl && config.isOnline) {
     chain.push(
@@ -215,8 +285,8 @@ function buildCanadaPriceProvider(config: RegistryConfig): CanadaPriceProvider {
     );
   }
 
-  // With no shopping credentials the chain ends here, and the caller gets
-  // `manual_required` — which the UI turns into a "enter a Canadian price" form.
+  // With nothing configured the chain ends in `manual_required`, which the UI
+  // turns into an "enter a Canadian price" form.
   return chainCanadaPriceProviders(chain);
 }
 

@@ -28,6 +28,9 @@ const SERVER_ONLY_ENV_NAMES = [
   'BARCODE_PROVIDER_API_KEY',
   'CANADA_PRICE_PROVIDER_API_KEY',
   'US_TAX_PROVIDER_API_KEY',
+  'AMAZON_CA_ACCESS_KEY',
+  'WALMART_CA_API_KEY',
+  'GOOGLE_SHOPPING_API_KEY',
 ];
 
 /** Directories whose contents are compiled into the mobile bundle. */

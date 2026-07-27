@@ -12,7 +12,13 @@ import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { hasValue, parseUserAmount, type RetailOfferData } from '@borderworth/shared';
-import { rankOffers, type EvaluatedOffer } from '@borderworth/calculation-engine';
+import {
+  rankOffers,
+  toBaselineObservations,
+  validateBaseline,
+  type BaselineValidation,
+  type EvaluatedOffer,
+} from '@borderworth/calculation-engine';
 import { useTheme } from '@/theme/ThemeProvider';
 import {
   AppText,
@@ -26,6 +32,7 @@ import {
   Notice,
   Screen,
 } from '@/components/ui';
+import { BaselineCard, SourceOutcomeList } from '@/components/BaselineCard';
 import { useProviders } from '@/hooks/use-providers';
 import { useActiveTrip, useTripStore } from '@/state/trip-store';
 import { useSettingsStore } from '@/state/settings-store';
@@ -46,6 +53,16 @@ export default function OffersScreen(): React.JSX.Element {
 
   const [status, setStatus] = useState<'idle' | 'searching' | 'done'>('idle');
   const [evaluated, setEvaluated] = useState<readonly EvaluatedOffer[]>([]);
+  const [baseline, setBaseline] = useState<BaselineValidation | null>(null);
+  const [outcomes, setOutcomes] = useState<
+    readonly {
+      sourceId: string;
+      displayName: string;
+      status: string;
+      offerCount: number;
+      reasonCode: string | null;
+    }[]
+  >([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [manualPrice, setManualPrice] = useState(
     item?.canadianPriceCadMinor === null || item?.canadianPriceCadMinor === undefined
@@ -59,7 +76,7 @@ export default function OffersScreen(): React.JSX.Element {
     setStatus('searching');
     setNotice(null);
 
-    const result = await providers.canadaPrice.search({
+    const query = {
       barcode: item.product.barcode,
       brand: item.product.brand,
       productName: item.product.name,
@@ -68,7 +85,37 @@ export default function OffersScreen(): React.JSX.Element {
       packageSize: item.product.packageSize,
       provinceCode: trip.provinceCode,
       maxResults: 5,
-    });
+    };
+
+    // When a multi-source fan-out is configured, use it: it reports what each
+    // source did, which is what makes "Walmart.ca is not set up" visible rather
+    // than that source silently missing from the results.
+    if (providers.multiSource) {
+      const { offers, outcomes: sourceOutcomes } = await providers.multiSource.searchAll(query);
+      setOutcomes(sourceOutcomes);
+
+      const target = {
+        barcode: item.product.barcode,
+        brand: item.product.brand,
+        model: item.product.model,
+        name: item.product.name,
+        variant: item.product.variant,
+        packageSize: item.product.packageSize,
+      };
+      const ranked = rankOffers(target, offers, 5);
+      setEvaluated(ranked);
+      setBaseline(ranked.length > 0 ? validateBaseline(toBaselineObservations(ranked)) : null);
+      updateItem(item.id, { offers: [...offers] });
+
+      if (offers.length === 0) {
+        const unconfigured = sourceOutcomes.find((o) => o.status === 'unsupported');
+        setNotice(unconfigured ? t('canadaPrice.notConfigured') : t('offers.noOffers'));
+      }
+      setStatus('done');
+      return;
+    }
+
+    const result = await providers.canadaPrice.search(query);
 
     if (hasValue(result)) {
       const offers = result.value as RetailOfferData[];
@@ -85,6 +132,7 @@ export default function OffersScreen(): React.JSX.Element {
         5,
       );
       setEvaluated(ranked);
+      setBaseline(ranked.length > 0 ? validateBaseline(toBaselineObservations(ranked)) : null);
       updateItem(item.id, { offers });
       if (result.status === 'approximate') {
         setNotice(t(`${result.warnings[0]?.code ?? 'canadaPrice.warning.verifyMatch'}`));
@@ -92,6 +140,7 @@ export default function OffersScreen(): React.JSX.Element {
     } else {
       // Not an error state: this is the normal path to manual entry.
       setEvaluated([]);
+      setBaseline(null);
       setNotice(
         result.status === 'unsupported'
           ? t('canadaPrice.notConfigured')
@@ -171,6 +220,12 @@ export default function OffersScreen(): React.JSX.Element {
       {notice ? <Notice body={notice} tone="warning" /> : null}
 
       {status === 'searching' ? <LoadingState label={t('offers.searching')} /> : null}
+
+      {/* What each configured source returned — including the ones that could not. */}
+      <SourceOutcomeList outcomes={outcomes} />
+
+      {/* The cross-source consensus, above the individual listings it came from. */}
+      {baseline ? <BaselineCard baseline={baseline} /> : null}
 
       {status === 'done' && evaluated.length === 0 ? (
         <EmptyState title={t('offers.noOffers')} body={t('offers.noOffersBody')} />

@@ -68,6 +68,8 @@ export function createManualCanadianPriceProvider(
         matchScore: 1,
         matchExplanationKey: 'match.manual',
         source: 'manual',
+        sourceId: 'manual',
+        sourceTrust: 'user',
         isDemoData: false,
       };
       return ok([offerData], 0.95, meta('manual'));

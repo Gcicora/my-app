@@ -29,6 +29,7 @@ import {
 } from '@/components/ui';
 import { VerdictCard, BlockedCategoryCard } from '@/components/VerdictCard';
 import { CalculationBreakdown } from '@/components/CalculationBreakdown';
+import { BaselineCard } from '@/components/BaselineCard';
 import { ExemptionMeter } from '@/components/ExemptionMeter';
 import { useTripContext } from '@/hooks/use-trip-calculation';
 import { useSettingsStore } from '@/state/settings-store';
@@ -128,7 +129,10 @@ export default function ResultScreen(): React.JSX.Element {
         </Card>
       ) : null}
 
-      {/* 4. Canadian comparison */}
+      {/* 4a. Cross-source baseline, when one was validated */}
+      {calc.baseline ? <BaselineCard baseline={calc.baseline} /> : null}
+
+      {/* 4b. Canadian comparison */}
       {calc.canadianCheckoutTotalCad === null ? (
         <Notice
           title={t('result.noComparison')}
@@ -149,7 +153,11 @@ export default function ResultScreen(): React.JSX.Element {
             {item.canadianRetailer ? ` · ${item.canadianRetailer}` : ''}
           </AppText>
           <AppText variant="caption" color={theme.colors.textTertiary}>
-            {calc.canadianSource === 'manual' ? t('match.manual') : t('match.exact_upc')}
+            {calc.canadianSource === 'manual'
+              ? t('match.manual')
+              : calc.canadianSource === 'baseline'
+                ? t('result.baselineSource')
+                : t('match.exact_upc')}
           </AppText>
           <Button
             label={t('result.searchCanadianPrice')}

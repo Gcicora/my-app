@@ -246,7 +246,8 @@
     "dutyRange": "Entre {{low}} et {{high}}",
     "dutyRangeHelp": "Les droits exacts dépendent du lieu de fabrication et du classement tarifaire.",
     "quantityLine": "{{quantity}} × {{unitPrice}}",
-    "unitPrice": "{{price}} par {{unit}}"
+    "unitPrice": "{{price}} par {{unit}}",
+    "baselineSource": "Référence multi-sources"
   },
   "reason": {
     "meetsAllThresholds": "Le résultat dépasse vos seuils d'économie avec des données fiables.",
@@ -262,7 +263,10 @@
     "approximateSalesTax": "Le taux exact de taxe de vente locale n'a pas pu être confirmé.",
     "exchangeRateStale": "Le taux de change n'a pas été actualisé récemment.",
     "exchangeRateFallbackDate": "Le taux de change provient du dernier jour ouvrable.",
-    "exemptionCliffTriggered": "Cet achat vous fait dépasser votre exemption de 200 $ CA."
+    "exemptionCliffTriggered": "Cet achat vous fait dépasser votre exemption de 200 $ CA.",
+    "baselineCorroborated": "Plusieurs sources indépendantes s'accordent sur le prix canadien.",
+    "baselineSingleSource": "Une seule source a trouvé ce prix canadien.",
+    "baselineConflicting": "Les sources canadiennes divergent sur le prix : l'économie est incertaine."
   },
   "exemption": {
     "title": "Exemption personnelle",
@@ -339,7 +343,9 @@
     "unknownOrigin": "Pays de fabrication inconnu",
     "approximateSalesTax": "Taux de taxe approximatif",
     "dutyIsRange": "Droits exprimés en fourchette",
-    "noReceipt": "Aucun reçu enregistré"
+    "noReceipt": "Aucun reçu enregistré",
+    "baselineConflicting": "Les sources canadiennes divergent",
+    "baselineSingleSource": "Prix canadien d'une seule source"
   },
   "offers": {
     "title": "Prix canadiens",
@@ -360,7 +366,8 @@
       "out_of_stock": "En rupture de stock",
       "unknown": "Disponibilité inconnue"
     },
-    "notConfigured": "La recherche de prix canadiens n'est pas disponible. Entrez un prix canadien manuellement."
+    "notConfigured": "La recherche de prix canadiens n'est pas disponible. Entrez un prix canadien manuellement.",
+    "refreshAll": "Interroger toutes les sources"
   },
   "match": {
     "exact_upc": "Code-barres identique",
@@ -391,12 +398,16 @@
     "notConfigured": "La recherche de prix canadiens n'est pas disponible. Entrez un prix canadien manuellement.",
     "warning": {
       "keywordMatch": "Correspondance par mots-clés — vérifiez qu'il s'agit du même produit.",
-      "verifyMatch": "Vérifiez qu'il s'agit bien du même produit."
+      "verifyMatch": "Vérifiez qu'il s'agit bien du même produit.",
+      "communityData": "Données de prix contribuées par la communauté ({{source}}). Vérifiez avant de vous y fier.",
+      "attribution": "Données de prix sous licence {{licence}} — © contributeurs d'Open Food Facts."
     },
     "error": {
       "network": "Impossible de joindre le service de recherche de prix.",
       "httpStatus": "La recherche de prix a renvoyé une erreur ({{status}}).",
-      "noNetworkLayer": "L'accès réseau n'est pas disponible."
+      "noNetworkLayer": "L'accès réseau n'est pas disponible.",
+      "rateLimited": "Le service de prix est occupé. Réessayez sous peu.",
+      "timeout": "La recherche de prix a expiré."
     }
   },
   "tax": {
@@ -684,6 +695,64 @@
     "flashToggle": "Activer ou désactiver le flash",
     "removeItem": "Retirer {{name}} de votre voyage",
     "selectTraveller": "Attribuer à {{name}}",
-    "loading": "Chargement, veuillez patienter"
+    "loading": "Chargement, veuillez patienter",
+    "baselineStatus": "Référence : {{status}}, à partir de {{sources}} sources indépendantes"
+  },
+  "baseline": {
+    "title": "Référence de prix canadien",
+    "range": "Écart entre les sources",
+    "spread": "Écart",
+    "contributing": "Sources concordantes",
+    "excluded": "Annonces écartées",
+    "sources": "Sources de prix",
+    "status": {
+      "corroborated": "Confirmé par plusieurs sources",
+      "single_source": "Une seule source",
+      "conflicting": "Les sources divergent",
+      "insufficient": "Aucun prix canadien utilisable"
+    },
+    "explanation": {
+      "corroborated": "{{sources}} sources indépendantes s'accordent sur ce prix : la comparaison est solide.",
+      "single_source": "Une seule source a trouvé ce produit. Le prix est utilisable, mais rien ne l'a vérifié.",
+      "conflicting": "Les sources divergent sur le prix canadien plus qu'on ne s'y attendrait pour un même produit. L'économie ne peut pas être établie.",
+      "insufficient": "Aucune annonce canadienne ne correspondait assez à ce produit."
+    },
+    "trust": {
+      "primary_retailer": "Directement du détaillant",
+      "aggregator": "Via un agrégateur de recherche",
+      "community": "Contribué par la communauté",
+      "user": "Saisi par vous",
+      "demo": "Données d'exemple"
+    },
+    "rejected": {
+      "lowMatchScore": "Pas assez sûr qu'il s'agisse du même produit",
+      "priceOutlier": "Prix très éloigné des autres",
+      "priceOutlierDetail": "{{percent}} {{direction}} des autres sources",
+      "above": "au-dessus",
+      "below": "en dessous",
+      "demoDataExcluded": "Données d'exemple, exclues d'une référence réelle",
+      "zeroPrice": "Aucun prix utilisable"
+    },
+    "warning": {
+      "singleSource": "Une seule source — une deuxième confirmerait ce prix.",
+      "conflicting": "Les sources divergent : cette comparaison ne peut pas justifier un ACHETER.",
+      "outliersRemoved": "Certaines annonces ont été écartées car trop éloignées des autres.",
+      "demoData": "Établi à partir de données d'exemple, pas de prix réels.",
+      "aggregatorOnly": "Tous les prix proviennent d'agrégateurs plutôt que directement des détaillants.",
+      "insufficient": "Pas assez de données canadiennes pour établir une référence."
+    },
+    "source": {
+      "notConfigured": "Non configuré dans cette version",
+      "needsBarcode": "Nécessite un code-barres",
+      "noResults": "Aucune correspondance",
+      "offerCount": "{{count}} annonce",
+      "offerCount_other": "{{count}} annonces",
+      "access": {
+        "amazonCa": "Exige un compte Amazon Associates pour le marché canadien, ainsi que des ventes admissibles continues.",
+        "walmartCa": "Walmart.ca n'offre aucune API publique de produits. Exige un flux affilié ou fournisseur négocié.",
+        "googleShopping": "Google ne publie aucune API de recherche Shopping. Exige un fournisseur de données de recherche sous licence.",
+        "openPrices": "Données ouvertes d'Open Food Facts. Aucun compte requis."
+      }
+    }
   }
 }

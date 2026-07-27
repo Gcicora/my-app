@@ -27,6 +27,7 @@ export {
   createMockSalesTaxProvider,
   createTableSalesTaxProvider,
   createTaxApiProvider,
+  resolveTableSalesTax,
 } from './sales-tax/providers';
 
 export {
@@ -37,6 +38,19 @@ export {
   createOpenFoodFactsProvider,
   withBarcodeCache,
 } from './barcode/providers';
+
+export {
+  PRICE_SOURCES,
+  createAmazonCaProvider,
+  createWalmartCaProvider,
+  createGoogleShoppingProvider,
+  createOpenPricesProvider,
+  createMultiSourceCanadaPriceProvider,
+  type PriceSourceDescriptor,
+  type PriceSourceId,
+  type SourceOutcome,
+  type MultiSourceResult,
+} from './canada-price/sources';
 
 export {
   chainCanadaPriceProviders,

@@ -6,6 +6,7 @@ export * from './exemption';
 export * from './customs';
 export * from './category-guard';
 export * from './comparison';
+export * from './baseline';
 export * from './verdict';
 export * from './item-calculation';
 export * from './trip-calculation';

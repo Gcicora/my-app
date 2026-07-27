@@ -29,6 +29,7 @@ import {
   type UnitPrice,
   normalizeBarcode,
 } from '@borderworth/shared';
+import type { BaselineObservation } from './baseline';
 
 export type MatchTier = RetailOfferData['matchTier'];
 
@@ -304,4 +305,27 @@ export function defaultSelectedOffer(
 export function comparisonConfidence(selected: EvaluatedOffer | null): number {
   if (selected === null) return 0;
   return selected.matchScore;
+}
+
+/**
+ * Converts ranked offers into baseline observations.
+ *
+ * The landed price used here is the *normalized* one — already rescaled onto
+ * the target package size — so a 2.72 L listing and a 1.47 L listing become
+ * directly comparable observations rather than a spurious outlier.
+ */
+export function toBaselineObservations(
+  evaluated: readonly EvaluatedOffer[],
+): BaselineObservation[] {
+  return evaluated.map((entry) => ({
+    offerId: entry.offer.id,
+    sourceId: entry.offer.sourceId,
+    sourceTrust: entry.offer.sourceTrust,
+    retailer: entry.offer.retailer,
+    landedPriceCad: entry.landedPriceCad,
+    matchScore: entry.matchScore,
+    matchTier: entry.matchTier,
+    observedAt: entry.offer.retrievedAt,
+    isDemoData: entry.offer.isDemoData,
+  }));
 }

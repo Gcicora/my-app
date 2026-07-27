@@ -372,6 +372,114 @@ in front of a Canadian shelf knows more than any API.
 
 ---
 
+## 7b. Canadian baseline validation
+
+A single Canadian listing is a weak baseline. It can be a different model, a
+marketplace reseller at 3× retail, a stale cached price, or a clearance outlier.
+Comparing a U.S. shelf price against one such number and calling it BUY is
+exactly the failure this app exists to prevent.
+
+So the engine asks a different question: **do independent sources agree?**
+
+```
+Amazon.ca        C$64.99
+Walmart.ca       C$66.99     → 3 independent sources within 6%
+Google Shopping  C$62.49     → CORROBORATED, consensus C$64.99
+
+Amazon.ca        C$64.99
+Reseller         C$189.99    → 192% above the median → REJECTED as an outlier
+```
+
+### Consensus: weighted median
+
+```
+weight = sourceTrust × matchScore × freshnessDecay
+consensus = the price at which cumulative weight crosses half the total
+```
+
+**Median, not mean.** One wrong listing must not drag the baseline; the median
+is unmoved by a single extreme value. It also always returns a price _someone is
+actually charging_ — a weighted mean could return C$62,500, which no retailer
+offers.
+
+**Freshness decay** is exponential with a 14-day half-life. A month-old price is
+evidence, just weaker evidence.
+
+### Outlier rejection: MAD, not standard deviation
+
+```
+MAD    = median(|price − median|)
+cutoff = 3 × MAD          (or ±15% of consensus when MAD is 0)
+```
+
+**Standard deviation is computed _from_ the outlier**, so a bad value inflates
+the very threshold meant to exclude it. MAD is computed from the median and is
+not affected by the value under test. A test pins this: `[100, 101, 102, 9999]`
+must reject the 9999.
+
+When MAD is zero (all prices identical) a relative band is used instead —
+otherwise every non-identical price would be rejected.
+
+### Independence
+
+**Corroboration is counted by distinct `sourceId`, not by listing.** Five
+listings from one aggregator are ONE observation: a single upstream error would
+affect all five identically. Two sources is the threshold for `corroborated`.
+
+### Status
+
+| Status          | Condition                             |
+| --------------- | ------------------------------------- |
+| `corroborated`  | ≥ 2 independent sources, spread ≤ 15% |
+| `conflicting`   | ≥ 2 independent sources, spread > 15% |
+| `single_source` | Exactly 1 independent source          |
+| `insufficient`  | Nothing usable                        |
+
+### Confidence
+
+```
+confidence = bestMatchScore × agreementFactor
+```
+
+| Status          | Agreement factor                       |
+| --------------- | -------------------------------------- |
+| `corroborated`  | `min(1.0, 0.9 + 0.05 × (sources − 2))` |
+| `single_source` | 0.80                                   |
+| `conflicting`   | 0.45 — below the 0.6 BUY floor         |
+
+Multiplying rather than banding by status matters in both directions:
+
+- Three agreeing _"similar product"_ listings are still three guesses about a
+  product we have not identified, so weak matching caps the result.
+- Corroboration must **never score below a single exact match** — if it did,
+  gathering more evidence would make the app _less_ certain. A regression test
+  pins this ordering.
+
+### Effect on the verdict
+
+| Baseline status | Effect                                                             |
+| --------------- | ------------------------------------------------------------------ |
+| `corroborated`  | Counts as an **exact** comparison; can support BUY                 |
+| `single_source` | Reported; does not block BUY (the confidence penalty is the lever) |
+| `conflicting`   | **Caps the verdict at MAYBE**, however large the apparent saving   |
+| `insufficient`  | No baseline → MAYBE                                                |
+
+Excluded observations are **shown, not hidden**. A user who sees "Reseller
+C$1,899.99 — excluded, 192% above the others" can tell the app was being careful;
+one who sees a silently cleaned number has to take it on faith.
+
+### Baseline precedence
+
+1. A price the user typed — they are at a Canadian shelf; they know best.
+2. An offer the user explicitly selected.
+3. The cross-source consensus.
+4. Nothing → MAYBE, never a false BUY.
+
+Rule 1 and 2 skip validation entirely: the user has already made the choice a
+consensus would make.
+
+---
+
 ## 8. Item calculation chain
 
 ```

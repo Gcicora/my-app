@@ -54,6 +54,9 @@ export type VerdictReasonCode =
   | 'exchangeRateStale'
   | 'exchangeRateFallbackDate'
   | 'exemptionCliffTriggered'
+  | 'baselineCorroborated'
+  | 'baselineSingleSource'
+  | 'baselineConflicting'
   | 'meetsAllThresholds';
 
 export interface VerdictReason {
@@ -80,6 +83,12 @@ export interface VerdictInput {
     readonly exchangeRateIsStale: boolean;
     readonly exchangeRateIsFallbackObservation: boolean;
     readonly exemptionCliffTriggered: boolean;
+    /**
+     * Cross-source agreement on the Canadian baseline. `null` when no baseline
+     * validation ran (manual price, or a single explicitly-chosen offer).
+     */
+    readonly baselineStatus:
+      'corroborated' | 'single_source' | 'conflicting' | 'insufficient' | null;
   };
 }
 
@@ -209,6 +218,19 @@ export function computeVerdict(input: VerdictInput): VerdictResult {
   if (signals.exemptionCliffTriggered) {
     reasons.push({ code: 'exemptionCliffTriggered', severity: 'critical' });
     downgraded = true;
+  }
+
+  /* --- Cross-source baseline agreement --- */
+  // When independent sources disagree about the Canadian price, the saving is
+  // not knowable, so the verdict is capped at MAYBE no matter how large the
+  // apparent gap. A single source is usable but unverified.
+  if (signals.baselineStatus === 'conflicting') {
+    reasons.push({ code: 'baselineConflicting', severity: 'warning' });
+    downgraded = true;
+  } else if (signals.baselineStatus === 'single_source') {
+    reasons.push({ code: 'baselineSingleSource', severity: 'info' });
+  } else if (signals.baselineStatus === 'corroborated') {
+    reasons.push({ code: 'baselineCorroborated', severity: 'info' });
   }
 
   appendContextReasons(reasons, signals, confidence, thresholds);

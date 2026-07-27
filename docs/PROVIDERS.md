@@ -101,28 +101,101 @@ reaches the demo catalogue and then the manual prompt.
 
 ---
 
-## CanadaPriceProvider
+## CanadaPriceProvider and the baseline
+
+### Access reality — verified 2026-07-27
+
+**None of the three big Canadian retail sources are open data**, despite being
+commonly described that way. This is the single most important fact about this
+part of the system, and the code says so wherever it matters.
+
+| Source              | Real access path                                                                                                                                                                                                                                  | Open? |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **Amazon.ca**       | Creators API. PA-API 5.0 was **retired 2026-05-15**. Requires an Amazon Associates account for the **CA marketplace specifically** (a US account does not grant CA access), plus **10 qualified sales in the trailing 30 days** to retain access. | ❌    |
+| **Walmart.ca**      | **No public product API exists.** walmart.io affiliate APIs serve walmart.com (US) only; developer.walmart.com's CA Marketplace APIs are seller-facing (manage _your own_ items). Requires a negotiated affiliate (e.g. Impact) or supplier feed. | ❌    |
+| **Google Shopping** | Google publishes **no** Shopping search API. The Merchant API (ex-Content API for Shopping, retiring 2026-08) covers a merchant's _own_ listings and explicitly cannot read competitor pricing. Requires a licensed search-data provider.         | ❌    |
+| **OFF Open Prices** | `prices.openfoodfacts.org/api/v1`. OdBL licence, public read, **no account, no key**.                                                                                                                                                             | ✅    |
+
+A source with no credential returns **`unsupported`** naming that source, which
+the UI renders as "Walmart.ca — not set up on this build". It is never silently
+missing from the results.
+
+**There is no scraping fallback.** No HTML fetching or parsing exists anywhere in
+this package or in the edge function.
+
+### Implementations
+
+| Implementation                   | Credentials              | Trust              | Notes                                              |
+| -------------------------------- | ------------------------ | ------------------ | -------------------------------------------------- |
+| `ManualCanadianPriceProvider`    | None                     | `user`             | Always beats everything else                       |
+| `OpenPricesProvider`             | **None**                 | `community`        | Real open data; barcode-indexed; Canada + CAD only |
+| `AmazonCaProvider`               | Associates + sales quota | `primary_retailer` | Proxied server-side                                |
+| `WalmartCaProvider`              | Negotiated feed          | `primary_retailer` | Proxied server-side                                |
+| `GoogleShoppingProvider`         | Licensed SERP provider   | `aggregator`       | Proxied server-side                                |
+| `MockCanadianPriceProvider`      | None                     | `demo`             | Bundled sample data                                |
+| `MultiSourceCanadaPriceProvider` | —                        | —                  | Parallel fan-out over the above                    |
+
+### Source trust
+
+`sourceTrust` is about **directness and independence**, not brand quality:
+
+| Trust              | Meaning                          | Weight |
+| ------------------ | -------------------------------- | ------ |
+| `user`             | The user typed it                | 1.00   |
+| `primary_retailer` | The retailer's own feed          | 1.00   |
+| `community`        | Open contributed data            | 0.70   |
+| `aggregator`       | Reporting someone else's listing | 0.65   |
+| `demo`             | Sample data                      | 0.50   |
+
+An aggregator is second-hand: it may be stale or mis-attributed. Critically,
+**several results from one aggregator are ONE source** for corroboration.
+
+### Parallel fan-out
+
+`createMultiSourceCanadaPriceProvider` queries every configured source **in
+parallel**, because a shopper in an aisle will not wait for four sequential round
+trips and a slow source must not delay a fast one. A test asserts three 60 ms
+sources complete in under 150 ms.
+
+One source failing never fails the search. Each outcome is reported individually:
 
 ```ts
-search(request): Promise<ProviderResult<readonly RetailOfferData[]>>
+const { offers, outcomes } = await registry.multiSource.searchAll(query);
+// outcomes: [
+//   { sourceId: 'amazon-ca',      status: 'ok',          offerCount: 2 },
+//   { sourceId: 'walmart-ca',     status: 'unsupported', reasonCode: 'baseline.source.notConfigured' },
+//   { sourceId: 'open-prices',    status: 'approximate', offerCount: 1 },
+// ]
 ```
 
-| Implementation                | Credentials         | Notes                                           |
-| ----------------------------- | ------------------- | ----------------------------------------------- |
-| `ManualCanadianPriceProvider` | **None**            | Returns `ok` with a synthetic exact-match offer |
-| `MockCanadianPriceProvider`   | None                | Demo catalogue, keyword or barcode matched      |
-| `ShoppingApiProvider`         | Shopping-search key | Proxied server-side                             |
+### Response contract
 
-**No scraping.** There is no HTML-parsing code path anywhere in this package. Legitimate
-sources only: an approved shopping-search API, a licensed retailer/affiliate feed, demo
-data, or the user typing a price they can see.
+Every source maps onto the same shape server-side, so swapping a vendor never
+touches the client:
 
-Providers must **not** assert their own match quality — `matchTier` is left at
-`similar_only` and the engine's `rankOffers` does the scoring, because ranking requires
-package-size normalization the provider does not perform.
+```ts
+{
+  retailer: string;
+  title: string;
+  priceCad: number; // major units
+  shippingCad: number | null; // null = unknown, NOT free
+  availability: 'in_stock' | 'out_of_stock' | 'unknown';
+  url: string | null;
+  gtin: string | null; // enables exact-UPC matching
+  packageSize: string | null; // e.g. "500 g"
+  retrievedAt: string; // ISO — drives freshness decay
+}
+```
 
-Without credentials the chain ends in `manual_required`, which the UI renders as
-_"Canadian price search is unavailable. Enter a Canadian price manually."_
+A source must **never** assert its own match quality. `matchTier` is fixed at
+`similar_only` and `matchScore` at 0; ranking is the engine's job, because it
+requires package-size normalization the source does not perform.
+
+### Attribution
+
+Open Prices data is OdBL-licensed, which obliges attribution. The UI credits Open
+Food Facts wherever an Open Prices observation contributes, via the
+`canadaPrice.warning.attribution` warning.
 
 ---
 

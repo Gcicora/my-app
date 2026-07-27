@@ -17,6 +17,8 @@ function offer(overrides: Partial<RetailOfferData> = {}): RetailOfferData {
     matchScore: 0,
     matchExplanationKey: 'match.similar_only',
     source: 'mock',
+    sourceId: 'mock',
+    sourceTrust: 'aggregator',
     isDemoData: true,
     ...overrides,
   };

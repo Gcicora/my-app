@@ -19,6 +19,13 @@ US$79.99 shelf price
   = verdict
 ```
 
+The Canadian side is the shakiest link, so BorderWorth cross-checks it. With two
+or more price sources configured it validates them against each other — a
+consensus that **independent sources agree on** can support a BUY, a single
+unverified listing cannot, and outright disagreement caps the verdict at MAYBE.
+A marketplace reseller at 3× retail is rejected as an outlier rather than
+quietly dragging the baseline up.
+
 Plus the part almost nobody gets right: your **personal exemption**. On a 24–48 hour
 trip the C$200 allowance is a **cliff, not a threshold** — go one cent over and you lose
 the exemption on the _entire_ basket, not just the excess. BorderWorth tracks this across
@@ -277,17 +284,44 @@ user to enter details manually. It never fails silently.
 
 All three are opt-in and all keep credentials server-side.
 
-**Canadian price search.** No scraping — an approved shopping-search API or a licensed
-retailer/affiliate feed only.
+**Canadian price baseline.** The most valuable optional configuration. With two
+or more sources enabled, BorderWorth cross-checks them and reports whether they
+_agree_ — a corroborated consensus can support a BUY; disagreement caps the
+verdict at MAYBE.
+
+> ⚠️ **None of the three retail sources are open data**, despite being commonly
+> described that way. Verified 2026-07-27:
+>
+> | Source          | Access                                                                                                               | Open?      |
+> | --------------- | -------------------------------------------------------------------------------------------------------------------- | ---------- |
+> | Amazon.ca       | Creators API (PA-API retired 2026-05-15). Needs a **CA-marketplace** Associates account + 10 qualified sales/30 days | ❌         |
+> | Walmart.ca      | **No public product API.** walmart.io is US-only; developer.walmart.com CA is seller-facing. Needs a negotiated feed | ❌         |
+> | Google Shopping | **No Shopping search API exists.** Merchant API cannot read competitor data. Needs a licensed SERP provider          | ❌         |
+> | OFF Open Prices | `prices.openfoodfacts.org`, OdBL, public read                                                                        | ✅ **Yes** |
+
+**Open Food Facts Open Prices works out of the box** — genuinely open data, no
+key, enabled by default. It is barcode-indexed and covers food and grocery.
 
 ```bash
-supabase secrets set CANADA_PRICE_PROVIDER=<name> \
-                     CANADA_PRICE_PROVIDER_API_KEY=<key> \
-                     CANADA_PRICE_PROVIDER_ENDPOINT=<url>
+# Amazon.ca
+supabase secrets set AMAZON_CA_ENDPOINT=<url> \
+                     AMAZON_CA_ACCESS_KEY=<key> \
+                     AMAZON_CA_PARTNER_TAG=<tag>
+
+# Walmart.ca (negotiated affiliate or supplier feed)
+supabase secrets set WALMART_CA_ENDPOINT=<url> WALMART_CA_API_KEY=<key>
+
+# Google Shopping (licensed search-data provider)
+supabase secrets set GOOGLE_SHOPPING_ENDPOINT=<url> GOOGLE_SHOPPING_API_KEY=<key>
 ```
 
-Without it, the app falls back to manual Canadian price entry — a first-class workflow,
-not a degraded one.
+Each unconfigured source returns `501 not_configured` and the UI says so by
+name — "Walmart.ca — not set up on this build" — rather than that source
+silently vanishing. The baseline forms from whichever sources _did_ answer.
+
+BorderWorth **never scrapes**: there is no HTML fetching or parsing anywhere in
+the codebase. Manual Canadian price entry always remains available and always
+overrides every source.
 
 **Commercial barcode database.** Open Food Facts (keyless, no configuration) covers
 packaged food and personal care. For electronics and apparel, add a commercial provider:

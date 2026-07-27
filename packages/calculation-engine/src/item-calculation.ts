@@ -38,6 +38,7 @@ import {
 } from './canadian-tax';
 import { type CustomsEstimate, customsUncertaintySpread, estimateCustoms } from './customs';
 import { type EvaluatedOffer, comparisonConfidence } from './comparison';
+import type { BaselineValidation } from './baseline';
 import {
   type Verdict,
   type VerdictResult,
@@ -83,6 +84,12 @@ export interface ItemCalculationInput {
   readonly selectedOffer: EvaluatedOffer | null;
   /** A price the user typed in themselves; wins over `selectedOffer`. */
   readonly manualCanadianPriceCad?: Money | null;
+  /**
+   * Cross-source consensus over all Canadian offers. Used as the baseline when
+   * the user has neither typed a price nor picked a specific offer — a
+   * corroborated consensus is a better default than any single listing.
+   */
+  readonly baseline?: BaselineValidation | null;
   readonly canadianTaxability?: CanadianTaxability;
 
   readonly thresholds: VerdictThresholdsInput;
@@ -122,13 +129,16 @@ export interface ItemCalculation {
   readonly canadianShelfPriceCad: Money | null;
   readonly canadianSalesTaxCad: Money | null;
   readonly canadianCheckoutTotalCad: Money | null;
-  readonly canadianSource: 'manual' | 'offer' | 'none';
+  readonly canadianSource: 'manual' | 'offer' | 'baseline' | 'none';
 
   /* Comparison */
   readonly estimatedSavingsCad: Money;
   readonly estimatedSavingsPercent: number | null;
   readonly verdict: Verdict;
   readonly verdictResult: VerdictResult;
+
+  /** Which baseline drove the comparison, when one was validated. */
+  readonly baseline: BaselineValidation | null;
 
   /* Supporting detail */
   readonly usBreakdown: UsCheckoutBreakdown;
@@ -199,9 +209,11 @@ export function calculateItem(input: ItemCalculationInput): ItemCalculation {
   const estimatedAllInUsPurchaseCad = add(usCheckoutTotalCad, customs.expected.total);
 
   /* --- 4. Canadian comparison --- */
+  const baseline = input.baseline ?? null;
   const { canadianShelfPriceCad, canadianSource } = resolveCanadianPrice(
     manualCanadianPriceCad,
     selectedOffer,
+    baseline,
   );
 
   let canadianTaxBreakdown: CanadianTaxBreakdown | null = null;
@@ -222,7 +234,7 @@ export function calculateItem(input: ItemCalculationInput): ItemCalculation {
     identificationConfidence,
     salesTaxConfidence,
     customs.confidence,
-    canadianSource === 'manual' ? 0.95 : comparisonConfidence(selectedOffer),
+    canadianComparisonConfidence(canadianSource, selectedOffer, baseline),
   );
 
   /* --- 6. Verdict --- */
@@ -236,6 +248,9 @@ export function calculateItem(input: ItemCalculationInput): ItemCalculation {
       hasCanadianComparison: canadianCheckoutTotalCad !== null,
       comparisonIsExact:
         canadianSource === 'manual' ||
+        // A corroborated cross-source consensus counts as exact: independent
+        // sources agreeing on a price is stronger evidence than one listing.
+        (canadianSource === 'baseline' && baseline?.status === 'corroborated') ||
         selectedOffer?.matchTier === 'exact_upc' ||
         selectedOffer?.matchTier === 'exact_model',
       countryOfOriginKnown:
@@ -244,6 +259,7 @@ export function calculateItem(input: ItemCalculationInput): ItemCalculation {
       exchangeRateIsStale: exchangeRate.isStale,
       exchangeRateIsFallbackObservation: exchangeRate.isFallbackObservation,
       exemptionCliffTriggered: input.exemptionCliffTriggered,
+      baselineStatus: canadianSource === 'baseline' ? (baseline?.status ?? null) : null,
     },
   });
 
@@ -269,6 +285,7 @@ export function calculateItem(input: ItemCalculationInput): ItemCalculation {
     canadianSalesTaxCad: canadianTaxBreakdown?.total ?? null,
     canadianCheckoutTotalCad,
     canadianSource,
+    baseline,
 
     estimatedSavingsCad: verdictResult.savingsCad,
     estimatedSavingsPercent: verdictResult.savingsPercent,
@@ -286,13 +303,24 @@ export function calculateItem(input: ItemCalculationInput): ItemCalculation {
 }
 
 /**
- * A manually-entered Canadian price always wins over a search result: the user
- * standing in front of a Canadian shelf knows better than a shopping API.
+ * Chooses the Canadian baseline, in strict precedence order:
+ *
+ *   1. A price the user typed. They are standing in front of a Canadian shelf;
+ *      they know better than any API.
+ *   2. An offer the user explicitly selected. They looked at the listings and
+ *      picked the one that matches.
+ *   3. The cross-source consensus. Better than any single listing, because
+ *      independent agreement is what makes a price trustworthy.
+ *   4. Nothing — which yields MAYBE, never a false BUY.
  */
 function resolveCanadianPrice(
   manual: Money | null | undefined,
   selectedOffer: EvaluatedOffer | null,
-): { canadianShelfPriceCad: Money | null; canadianSource: 'manual' | 'offer' | 'none' } {
+  baseline: BaselineValidation | null,
+): {
+  canadianShelfPriceCad: Money | null;
+  canadianSource: 'manual' | 'offer' | 'baseline' | 'none';
+} {
   if (manual && manual.minor >= 0) {
     if (manual.currency !== 'CAD') {
       throw new ItemCalculationError('Manual Canadian price must be in CAD');
@@ -302,7 +330,33 @@ function resolveCanadianPrice(
   if (selectedOffer) {
     return { canadianShelfPriceCad: selectedOffer.landedPriceCad, canadianSource: 'offer' };
   }
+  if (baseline && baseline.consensusPriceCad !== null) {
+    return { canadianShelfPriceCad: baseline.consensusPriceCad, canadianSource: 'baseline' };
+  }
   return { canadianShelfPriceCad: null, canadianSource: 'none' };
+}
+
+/**
+ * Confidence contributed by whichever Canadian baseline was used.
+ *
+ * A corroborated consensus can exceed any single offer's score, because the
+ * agreement itself is evidence the single offer cannot provide.
+ */
+function canadianComparisonConfidence(
+  source: 'manual' | 'offer' | 'baseline' | 'none',
+  selectedOffer: EvaluatedOffer | null,
+  baseline: BaselineValidation | null,
+): number {
+  switch (source) {
+    case 'manual':
+      return 0.95;
+    case 'offer':
+      return comparisonConfidence(selectedOffer);
+    case 'baseline':
+      return baseline?.confidence ?? 0;
+    default:
+      return 0;
+  }
 }
 
 /**

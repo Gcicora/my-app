@@ -33,7 +33,7 @@ import {
 } from '@borderworth/shared';
 import { useSettingsStore, useVerdictThresholds } from '@/state/settings-store';
 import { useActiveTrip, useActiveTripItems, useTripStore } from '@/state/trip-store';
-import { DEMO_USD_CAD_RATE } from '@borderworth/providers';
+import { DEMO_USD_CAD_RATE, resolveTableSalesTax } from '@borderworth/providers';
 
 /**
  * Falls back to a clearly-labelled demo rate when nothing has been fetched yet,
@@ -107,6 +107,21 @@ function resolveTaxEstimate(item: BasketItemData): SalesTaxEstimateData {
   }
   if (item.salesTaxEstimate) return item.salesTaxEstimate;
 
+  // Resolve from the built-in tables. These are local data with no I/O, so this
+  // is safe inside a pure render — and it is what stops every item silently
+  // falling back to 0% U.S. sales tax, which would understate the U.S. cost of
+  // every single calculation.
+  const resolved = resolveTableSalesTax({
+    stateCode: item.usStateCode,
+    zipCode: item.zipCode,
+    city: null,
+    category: item.product.category,
+    unitPriceUsdMinor: item.usSalePriceUsdMinor ?? item.usShelfPriceUsdMinor,
+  });
+  if (resolved) return resolved.estimate;
+
+  // Unknown state: report zero but flag it as an approximation with low
+  // confidence, so the UI warns rather than implying the item is tax-free.
   return {
     stateCode: item.usStateCode,
     zipCode: item.zipCode,
@@ -125,9 +140,8 @@ function resolveTaxEstimate(item: BasketItemData): SalesTaxEstimateData {
   };
 }
 
-function resolveSelectedOffer(item: BasketItemData): EvaluatedOffer | null {
-  if (item.offers.length === 0) return null;
-  const target = {
+function comparisonTarget(item: BasketItemData) {
+  return {
     barcode: item.product.barcode,
     brand: item.product.brand,
     model: item.product.model,
@@ -135,14 +149,25 @@ function resolveSelectedOffer(item: BasketItemData): EvaluatedOffer | null {
     variant: item.product.variant,
     packageSize: item.product.packageSize,
   };
+}
+
+/** Every offer, ranked. Feeds the cross-source baseline consensus. */
+function resolveEvaluatedOffers(item: BasketItemData): readonly EvaluatedOffer[] {
+  if (item.offers.length === 0) return [];
+  return rankOffers(comparisonTarget(item), item.offers, 5);
+}
+
+function resolveSelectedOffer(item: BasketItemData): EvaluatedOffer | null {
+  if (item.offers.length === 0) return null;
+  const target = comparisonTarget(item);
 
   if (item.selectedOfferId) {
     const chosen = item.offers.find((offer) => offer.id === item.selectedOfferId);
     if (chosen) return evaluateOffer(target, chosen);
   }
-  // No explicit choice: use the best-ranked offer, which prefers match quality
-  // over price.
-  return rankOffers(target, item.offers, 1)[0] ?? null;
+  // No explicit choice: leave it to the baseline engine, which builds a
+  // cross-source consensus rather than picking one listing.
+  return null;
 }
 
 /**
@@ -178,6 +203,7 @@ export function toEngineItem(item: BasketItemData): TripBasketItemInput {
     usStateCode: item.usStateCode,
     salesTaxEstimate: resolveTaxEstimate(item),
     selectedOffer: resolveSelectedOffer(item),
+    evaluatedOffers: resolveEvaluatedOffers(item),
     manualCanadianPriceCad:
       item.canadianPriceCadMinor === null
         ? null

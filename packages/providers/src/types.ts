@@ -182,6 +182,33 @@ export interface ProviderRegistry {
   readonly barcode: BarcodeProvider;
   readonly canadaPrice: CanadaPriceProvider;
   readonly vision: VisionProvider;
+  /**
+   * The parallel multi-source provider, when at least one baseline source is
+   * active. Exposed separately from `canadaPrice` because `searchAll` returns
+   * per-source outcomes that the baseline UI needs, and which the plain
+   * `CanadaPriceProvider` interface deliberately does not carry.
+   *
+   * Null means no cross-source corroboration is possible; the best a baseline
+   * can then be is `single_source`.
+   */
+  readonly multiSource: MultiSourceCanadaPriceProvider | null;
   /** True when every provider is a demo/mock implementation. */
   readonly isDemoMode: boolean;
+}
+
+/** Per-source outcome of one fan-out query. */
+export interface SourceOutcomeSummary {
+  readonly sourceId: string;
+  readonly displayName: string;
+  readonly status: ProviderResult<unknown>['status'];
+  readonly offerCount: number;
+  readonly reasonCode: string | null;
+  readonly latencyMs: number;
+}
+
+export interface MultiSourceCanadaPriceProvider extends CanadaPriceProvider {
+  searchAll(request: CanadaPriceRequest): Promise<{
+    offers: readonly RetailOfferData[];
+    outcomes: readonly SourceOutcomeSummary[];
+  }>;
 }

@@ -323,6 +323,8 @@ describe('Scenarios 6 & 7: exact vs non-exact Canadian match', () => {
       matchScore: 0,
       matchExplanationKey: 'match.similar_only',
       source: 'mock',
+      sourceId: 'mock',
+      sourceTrust: 'aggregator',
       isDemoData: true,
       ...overrides,
     };
@@ -599,6 +601,8 @@ describe('provider failure preserves the manual workflow', () => {
         matchScore: 0,
         matchExplanationKey: 'match.similar_only',
         source: 'mock',
+        sourceId: 'mock',
+        sourceTrust: 'aggregator',
         isDemoData: true,
       },
     );

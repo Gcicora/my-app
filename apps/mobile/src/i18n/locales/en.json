@@ -246,7 +246,8 @@
     "dutyRange": "Between {{low}} and {{high}}",
     "dutyRangeHelp": "The exact duty depends on where the item was made and how it's classified.",
     "quantityLine": "{{quantity}} × {{unitPrice}}",
-    "unitPrice": "{{price}} per {{unit}}"
+    "unitPrice": "{{price}} per {{unit}}",
+    "baselineSource": "Cross-source baseline"
   },
   "reason": {
     "meetsAllThresholds": "This clears your savings thresholds with confident data.",
@@ -262,7 +263,10 @@
     "approximateSalesTax": "The exact local U.S. sales-tax rate could not be confirmed.",
     "exchangeRateStale": "The exchange rate hasn't been refreshed recently.",
     "exchangeRateFallbackDate": "The exchange rate is from the most recent business day.",
-    "exemptionCliffTriggered": "This purchase pushes you past your C$200 exemption."
+    "exemptionCliffTriggered": "This purchase pushes you past your C$200 exemption.",
+    "baselineCorroborated": "Several independent sources agree on the Canadian price.",
+    "baselineSingleSource": "Only one source found this Canadian price.",
+    "baselineConflicting": "Canadian sources disagree on the price, so the saving is uncertain."
   },
   "exemption": {
     "title": "Personal exemption",
@@ -339,7 +343,9 @@
     "unknownOrigin": "Unknown country of manufacture",
     "approximateSalesTax": "Approximate sales-tax rate",
     "dutyIsRange": "Duty is a range",
-    "noReceipt": "No receipt saved"
+    "noReceipt": "No receipt saved",
+    "baselineConflicting": "Canadian sources disagree",
+    "baselineSingleSource": "Canadian price from one source only"
   },
   "offers": {
     "title": "Canadian prices",
@@ -360,7 +366,8 @@
       "out_of_stock": "Out of stock",
       "unknown": "Availability unknown"
     },
-    "notConfigured": "Canadian price search is unavailable. Enter a Canadian price manually."
+    "notConfigured": "Canadian price search is unavailable. Enter a Canadian price manually.",
+    "refreshAll": "Search all sources"
   },
   "match": {
     "exact_upc": "Exact barcode match",
@@ -391,12 +398,16 @@
     "notConfigured": "Canadian price search is unavailable. Enter a Canadian price manually.",
     "warning": {
       "keywordMatch": "Matched on keywords — check that it's the same product.",
-      "verifyMatch": "Check that these listings are the same product."
+      "verifyMatch": "Check that these listings are the same product.",
+      "communityData": "Community-contributed price data from {{source}}. Check before relying on it.",
+      "attribution": "Price data licensed under {{licence}} — © Open Food Facts contributors."
     },
     "error": {
       "network": "Couldn't reach the price search service.",
       "httpStatus": "Price search returned an error ({{status}}).",
-      "noNetworkLayer": "Network access isn't available."
+      "noNetworkLayer": "Network access isn't available.",
+      "rateLimited": "The price service is busy. Try again shortly.",
+      "timeout": "The price search timed out."
     }
   },
   "tax": {
@@ -684,6 +695,64 @@
     "flashToggle": "Toggle camera flash",
     "removeItem": "Remove {{name}} from your trip",
     "selectTraveller": "Assign to {{name}}",
-    "loading": "Loading, please wait"
+    "loading": "Loading, please wait",
+    "baselineStatus": "Baseline: {{status}}, from {{sources}} independent sources"
+  },
+  "baseline": {
+    "title": "Canadian price baseline",
+    "range": "Range across sources",
+    "spread": "Spread",
+    "contributing": "Sources that agreed",
+    "excluded": "Excluded listings",
+    "sources": "Price sources",
+    "status": {
+      "corroborated": "Confirmed by several sources",
+      "single_source": "One source only",
+      "conflicting": "Sources disagree",
+      "insufficient": "No usable Canadian price"
+    },
+    "explanation": {
+      "corroborated": "{{sources}} independent sources agree on this price, so it's a solid comparison.",
+      "single_source": "Only one source found this product. The price is usable but nothing has checked it.",
+      "conflicting": "Sources disagree about the Canadian price by more than we'd expect for the same product. The saving can't be pinned down.",
+      "insufficient": "No Canadian listing was close enough to this product to use."
+    },
+    "trust": {
+      "primary_retailer": "Direct from the retailer",
+      "aggregator": "Via a search aggregator",
+      "community": "Community-contributed",
+      "user": "You entered this",
+      "demo": "Sample data"
+    },
+    "rejected": {
+      "lowMatchScore": "Not confident this is the same product",
+      "priceOutlier": "Price far from the others",
+      "priceOutlierDetail": "{{percent}} {{direction}} the other sources",
+      "above": "above",
+      "below": "below",
+      "demoDataExcluded": "Sample data, excluded from a real baseline",
+      "zeroPrice": "No usable price"
+    },
+    "warning": {
+      "singleSource": "Only one source — a second would confirm this price.",
+      "conflicting": "Sources disagree, so this comparison can't support a confident BUY.",
+      "outliersRemoved": "Some listings were excluded for being far from the others.",
+      "demoData": "Built from sample data, not live prices.",
+      "aggregatorOnly": "All prices came via search aggregators rather than retailers directly.",
+      "insufficient": "Not enough Canadian data to form a baseline."
+    },
+    "source": {
+      "notConfigured": "Not set up on this build",
+      "needsBarcode": "Needs a barcode to search",
+      "noResults": "No match found",
+      "offerCount": "{{count}} listing",
+      "offerCount_other": "{{count}} listings",
+      "access": {
+        "amazonCa": "Requires an Amazon Associates account for the Canadian marketplace, plus ongoing qualifying sales.",
+        "walmartCa": "Walmart.ca has no public product API. Requires a negotiated affiliate or supplier feed.",
+        "googleShopping": "Google publishes no Shopping search API. Requires a licensed search-data provider.",
+        "openPrices": "Open data from Open Food Facts. No account needed."
+      }
+    }
   }
 }

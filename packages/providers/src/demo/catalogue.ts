@@ -44,6 +44,8 @@ function offer(
     matchScore: 0,
     matchExplanationKey: 'match.similar_only',
     source: 'demo',
+    sourceId: 'demo',
+    sourceTrust: 'demo',
     isDemoData: true,
     ...overrides,
   };

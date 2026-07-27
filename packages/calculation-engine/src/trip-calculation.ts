@@ -42,7 +42,8 @@ import {
   calculateExemptions,
 } from './exemption';
 import { type ItemCalculation, calculateItem, declaredValueCad } from './item-calculation';
-import type { EvaluatedOffer } from './comparison';
+import { type EvaluatedOffer, toBaselineObservations } from './comparison';
+import { type BaselineValidation, validateBaseline } from './baseline';
 import type { CanadianTaxability } from './canadian-tax';
 import type { VerdictThresholdsInput } from './verdict';
 import type { RuleSet } from './rules';
@@ -69,6 +70,12 @@ export interface TripBasketItemInput {
   readonly usStateCode: UsStateCode;
   readonly salesTaxEstimate: SalesTaxEstimateData;
   readonly selectedOffer: EvaluatedOffer | null;
+  /**
+   * Every ranked Canadian offer for this item. Supplying these lets the engine
+   * compute a cross-source consensus baseline; supplying only `selectedOffer`
+   * limits the comparison to that one listing.
+   */
+  readonly evaluatedOffers?: readonly EvaluatedOffer[];
   readonly manualCanadianPriceCad?: Money | null;
   readonly canadianTaxability?: CanadianTaxability;
   readonly identificationConfidence: Confidence;
@@ -104,6 +111,8 @@ export interface TripBasketItemResult {
   readonly exemptShareCad: Money;
   readonly dutiableShareCad: Money;
   readonly calculation: ItemCalculation;
+  /** Cross-source validation of the Canadian baseline, when offers were supplied. */
+  readonly baseline: BaselineValidation | null;
   readonly hasReceipt: boolean;
   /** True when this item needs user attention before the total can be trusted. */
   readonly requiresReview: boolean;
@@ -186,6 +195,14 @@ export function calculateTrip(input: TripCalculationInput): TripCalculation {
       (t) => t.travellerId === item.travellerId,
     );
 
+    // Validate the Canadian baseline across every source that returned an
+    // offer. Skipped when the user typed a price or picked a specific listing —
+    // in both cases they have already made the choice a consensus would make.
+    const baseline =
+      item.manualCanadianPriceCad || item.selectedOffer || !item.evaluatedOffers?.length
+        ? null
+        : validateBaseline(toBaselineObservations(item.evaluatedOffers));
+
     const calculation = calculateItem({
       product: item.product,
       quantity: item.quantity,
@@ -199,6 +216,7 @@ export function calculateTrip(input: TripCalculationInput): TripCalculation {
       dutiableValueCad: share.dutiable,
       exemptionCliffTriggered: travellerExemption?.exemptionForfeited ?? false,
       selectedOffer: item.selectedOffer,
+      baseline,
       manualCanadianPriceCad: item.manualCanadianPriceCad,
       canadianTaxability: item.canadianTaxability,
       thresholds,
@@ -216,6 +234,7 @@ export function calculateTrip(input: TripCalculationInput): TripCalculation {
       exemptShareCad: share.exempt,
       dutiableShareCad: share.dutiable,
       calculation,
+      baseline,
       hasReceipt: item.hasReceipt,
       requiresReview: reviewReasonKeys.length > 0,
       reviewReasonKeys,
@@ -290,6 +309,12 @@ function collectReviewReasons(
   const reasons: string[] = [];
   if (calculation.canadianSource === 'none') {
     reasons.push('review.noCanadianPrice');
+  }
+  if (calculation.baseline?.status === 'conflicting') {
+    reasons.push('review.baselineConflicting');
+  }
+  if (calculation.baseline?.status === 'single_source') {
+    reasons.push('review.baselineSingleSource');
   }
   if (!item.product.countryOfOrigin || item.product.countryOfOrigin === 'UNKNOWN') {
     reasons.push('review.unknownOrigin');

@@ -11,6 +11,7 @@ const CONFIDENT_SIGNALS: VerdictInput['signals'] = {
   exchangeRateIsStale: false,
   exchangeRateIsFallbackObservation: false,
   exemptionCliffTriggered: false,
+  baselineStatus: null,
 };
 
 function verdict(overrides: Partial<VerdictInput> = {}) {

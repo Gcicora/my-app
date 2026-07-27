@@ -101,127 +101,160 @@ function buildEstimate(
  * `approximate`, because a state average is a guess about the user's actual
  * checkout.
  */
+/**
+ * Resolves a rate from the built-in tables **synchronously**.
+ *
+ * The tables are local data with no I/O, so this needs no async machinery. It
+ * exists because the app must be able to resolve a rate during a pure render —
+ * without it, every item silently fell back to 0% U.S. sales tax, which
+ * understated the U.S. cost of literally every calculation.
+ */
+export function resolveTableSalesTax(request: SalesTaxRequest): {
+  estimate: SalesTaxEstimateData;
+  isApproximate: boolean;
+  warnings: readonly { code: string; params?: Record<string, string | number> }[];
+} | null {
+  const rule = STATE_TAX_RULES[request.stateCode];
+  if (!rule) return null;
+
+  const { taxability, threshold } = resolveTaxability(rule, request);
+
+  /* No sales tax anywhere in the state — this is exact. */
+  if (hasNoSalesTax(request.stateCode)) {
+    return {
+      estimate: buildEstimate(
+        request.stateCode,
+        { statePercent: 0, countyPercent: 0, cityPercent: 0, specialPercent: 0 },
+        request,
+        {
+          source: 'built-in-tables',
+          confidence: 1,
+          isApproximation: false,
+          city: request.city ?? null,
+          effectiveDate: rule.effectiveDate,
+          taxability: 'exempt',
+          threshold: null,
+        },
+      ),
+      isApproximate: false,
+      warnings: [],
+    };
+  }
+
+  /* Category exempt statewide — also exact. */
+  if (taxability === 'exempt') {
+    return {
+      estimate: buildEstimate(
+        request.stateCode,
+        { statePercent: 0, countyPercent: 0, cityPercent: 0, specialPercent: 0 },
+        request,
+        {
+          source: 'built-in-tables',
+          confidence: 0.9,
+          isApproximation: false,
+          city: request.city ?? null,
+          effectiveDate: rule.effectiveDate,
+          taxability: 'exempt',
+          threshold: null,
+        },
+      ),
+      isApproximate: false,
+      warnings: [],
+    };
+  }
+
+  /* Hand-verified local jurisdiction. */
+  const local = findLocalRule(request.stateCode, request.zipCode);
+  if (local) {
+    return {
+      estimate: buildEstimate(
+        request.stateCode,
+        {
+          statePercent: local.stateRatePercent,
+          countyPercent: local.countyRatePercent,
+          cityPercent: local.cityRatePercent,
+          specialPercent: local.specialRatePercent,
+        },
+        request,
+        {
+          source: 'built-in-tables:local',
+          confidence: 0.9,
+          isApproximation: false,
+          city: local.city,
+          effectiveDate: local.effectiveDate,
+          taxability,
+          threshold,
+        },
+      ),
+      isApproximate: false,
+      warnings: [],
+    };
+  }
+
+  /* Fall back to the state-level typical rate — always approximate. */
+  return {
+    estimate: buildEstimate(
+      request.stateCode,
+      {
+        statePercent: rule.stateRatePercent,
+        countyPercent: Math.max(0, rule.typicalCombinedPercent - rule.stateRatePercent),
+        cityPercent: 0,
+        specialPercent: 0,
+      },
+      request,
+      {
+        source: 'built-in-tables:state-average',
+        confidence: 0.55,
+        isApproximation: true,
+        city: request.city ?? null,
+        effectiveDate: rule.effectiveDate,
+        taxability,
+        threshold,
+      },
+    ),
+    isApproximate: true,
+    warnings: [
+      {
+        code: 'tax.warning.stateAverage',
+        params: {
+          state: request.stateCode,
+          typical: rule.typicalCombinedPercent,
+          max: rule.maxCombinedPercent,
+        },
+      },
+    ],
+  };
+}
+
+/**
+ * Resolves rates from the built-in tables.
+ *
+ * Returns `ok` in exactly two cases — a state with no sales tax at all, and a
+ * ZIP present in the hand-verified local table. Everything else is
+ * `approximate`, because a state average is a guess about the user's actual
+ * checkout.
+ */
 export function createTableSalesTaxProvider(): USSalesTaxProvider {
   return {
     id: 'built-in-tables',
 
     async getRate(request: SalesTaxRequest): Promise<ProviderResult<SalesTaxEstimateData>> {
-      const rule = STATE_TAX_RULES[request.stateCode];
-      if (!rule) {
+      const resolved = resolveTableSalesTax(request);
+      if (!resolved) {
         return unsupported(
           { code: 'tax.error.unknownState', params: { state: request.stateCode } },
           meta('built-in-tables'),
         );
       }
 
-      const { taxability, threshold } = resolveTaxability(rule, request);
-
-      /* No sales tax anywhere in the state — this is exact. */
-      if (hasNoSalesTax(request.stateCode)) {
-        return ok(
-          buildEstimate(
-            request.stateCode,
-            { statePercent: 0, countyPercent: 0, cityPercent: 0, specialPercent: 0 },
-            request,
-            {
-              source: 'built-in-tables',
-              confidence: 1,
-              isApproximation: false,
-              city: request.city ?? null,
-              effectiveDate: rule.effectiveDate,
-              taxability: 'exempt',
-              threshold: null,
-            },
-          ),
-          1,
-          meta('built-in-tables'),
-        );
-      }
-
-      /* Category exempt statewide — also exact. */
-      if (taxability === 'exempt') {
-        return ok(
-          buildEstimate(
-            request.stateCode,
-            { statePercent: 0, countyPercent: 0, cityPercent: 0, specialPercent: 0 },
-            request,
-            {
-              source: 'built-in-tables',
-              confidence: 0.9,
-              isApproximation: false,
-              city: request.city ?? null,
-              effectiveDate: rule.effectiveDate,
-              taxability: 'exempt',
-              threshold: null,
-            },
-          ),
-          0.9,
-          meta('built-in-tables'),
-        );
-      }
-
-      /* Hand-verified local jurisdiction. */
-      const local = findLocalRule(request.stateCode, request.zipCode);
-      if (local) {
-        return ok(
-          buildEstimate(
-            request.stateCode,
-            {
-              statePercent: local.stateRatePercent,
-              countyPercent: local.countyRatePercent,
-              cityPercent: local.cityRatePercent,
-              specialPercent: local.specialRatePercent,
-            },
-            request,
-            {
-              source: 'built-in-tables:local',
-              confidence: 0.9,
-              isApproximation: false,
-              city: local.city,
-              effectiveDate: local.effectiveDate,
-              taxability,
-              threshold,
-            },
-          ),
-          0.9,
-          meta('built-in-tables'),
-        );
-      }
-
-      /* Fall back to the state-level typical rate — always approximate. */
-      return approximate(
-        buildEstimate(
-          request.stateCode,
-          {
-            statePercent: rule.stateRatePercent,
-            countyPercent: Math.max(0, rule.typicalCombinedPercent - rule.stateRatePercent),
-            cityPercent: 0,
-            specialPercent: 0,
-          },
-          request,
-          {
-            source: 'built-in-tables:state-average',
-            confidence: 0.55,
-            isApproximation: true,
-            city: request.city ?? null,
-            effectiveDate: rule.effectiveDate,
-            taxability,
-            threshold,
-          },
-        ),
-        0.55,
-        [
-          {
-            code: 'tax.warning.stateAverage',
-            params: {
-              state: request.stateCode,
-              typical: rule.typicalCombinedPercent,
-              max: rule.maxCombinedPercent,
-            },
-          },
-        ],
-        meta('built-in-tables'),
-      );
+      return resolved.isApproximate
+        ? approximate(
+            resolved.estimate,
+            resolved.estimate.confidence,
+            resolved.warnings,
+            meta('built-in-tables'),
+          )
+        : ok(resolved.estimate, resolved.estimate.confidence, meta('built-in-tables'));
     },
   };
 }

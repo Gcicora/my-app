@@ -14,6 +14,8 @@ import {
   calculateItem,
   calculateExemptions,
   computeEffectiveRate,
+  validateBaseline,
+  type BaselineObservation,
   type ItemCalculation,
 } from '@borderworth/calculation-engine';
 import { cad, usd, rateFromDecimal, rateFromPercent } from '@borderworth/shared';
@@ -21,6 +23,7 @@ import { ThemeProvider } from '@/theme/ThemeProvider';
 import { VerdictCard, BlockedCategoryCard } from '@/components/VerdictCard';
 import { ExemptionMeter } from '@/components/ExemptionMeter';
 import { CalculationBreakdown } from '@/components/CalculationBreakdown';
+import { BaselineCard, SourceOutcomeList } from '@/components/BaselineCard';
 import { initI18n, changeLanguage, formatMoney } from '@/i18n';
 import { useSettingsStore } from '@/state/settings-store';
 
@@ -262,5 +265,156 @@ describe('CalculationBreakdown', () => {
   it('records the rule version used', () => {
     renderWithTheme(<CalculationBreakdown calculation={buildCalculation()} />);
     expect(screen.getByText(new RegExp(CURRENT_RULESET.id))).toBeTruthy();
+  });
+});
+
+/* ================================================================== */
+/* BaselineCard                                                       */
+/* ================================================================== */
+
+describe('BaselineCard', () => {
+  function observation(
+    sourceId: string,
+    retailer: string,
+    priceMinor: number,
+    overrides: Partial<BaselineObservation> = {},
+  ): BaselineObservation {
+    return {
+      offerId: `${sourceId}-${priceMinor}`,
+      sourceId,
+      sourceTrust: 'primary_retailer',
+      retailer,
+      landedPriceCad: cad(priceMinor),
+      matchScore: 0.95,
+      matchTier: 'exact_upc',
+      observedAt: '2026-07-27T12:00:00.000Z',
+      isDemoData: false,
+      ...overrides,
+    };
+  }
+
+  const NOW = new Date('2026-07-27T15:00:00.000Z');
+
+  it('leads with the agreement status, not just the price', () => {
+    const baseline = validateBaseline(
+      [
+        observation('amazon-ca', 'Amazon.ca', 64_999),
+        observation('walmart-ca', 'Walmart.ca', 65_999),
+        observation('google-shopping', 'Best Buy', 63_999, { sourceTrust: 'aggregator' }),
+      ],
+      { now: NOW },
+    );
+
+    renderWithTheme(<BaselineCard baseline={baseline} />);
+    expect(screen.getByText('Confirmed by several sources')).toBeTruthy();
+    expect(screen.getByText(/3 independent sources agree/)).toBeTruthy();
+  });
+
+  it('names every contributing source', () => {
+    const baseline = validateBaseline(
+      [
+        observation('amazon-ca', 'Amazon.ca', 64_999),
+        observation('walmart-ca', 'Walmart.ca', 65_999),
+      ],
+      { now: NOW },
+    );
+    renderWithTheme(<BaselineCard baseline={baseline} />);
+    expect(screen.getByText('Amazon.ca')).toBeTruthy();
+    expect(screen.getByText('Walmart.ca')).toBeTruthy();
+  });
+
+  it('shows excluded outliers rather than hiding them', () => {
+    const baseline = validateBaseline(
+      [
+        observation('amazon-ca', 'Amazon.ca', 64_999),
+        observation('walmart-ca', 'Walmart.ca', 65_999),
+        observation('google-shopping', 'Best Buy', 63_999),
+        observation('google-shopping', 'Reseller', 199_999),
+      ],
+      { now: NOW },
+    );
+
+    renderWithTheme(<BaselineCard baseline={baseline} />);
+    expect(screen.getByText('EXCLUDED LISTINGS')).toBeTruthy();
+    expect(screen.getByText('Reseller')).toBeTruthy();
+    // The reason is spelled out, so the exclusion is auditable by the user.
+    expect(screen.getByText(/above the other sources/)).toBeTruthy();
+  });
+
+  it('warns clearly when sources disagree', () => {
+    const baseline = validateBaseline(
+      [
+        observation('amazon-ca', 'Amazon.ca', 40_000),
+        observation('walmart-ca', 'Walmart.ca', 65_000),
+      ],
+      { now: NOW },
+    );
+    renderWithTheme(<BaselineCard baseline={baseline} />);
+    expect(screen.getByText('Sources disagree')).toBeTruthy();
+    expect(screen.getByText(/can't support a confident BUY/)).toBeTruthy();
+  });
+
+  it('flags a single-source baseline as unverified', () => {
+    const baseline = validateBaseline([observation('amazon-ca', 'Amazon.ca', 64_999)], {
+      now: NOW,
+    });
+    renderWithTheme(<BaselineCard baseline={baseline} />);
+    expect(screen.getByText('One source only')).toBeTruthy();
+    expect(screen.getByText(/nothing has checked it/)).toBeTruthy();
+  });
+
+  it('renders in French', () => {
+    changeLanguage('fr');
+    useSettingsStore.setState((state) => ({ ...state, language: 'fr' }));
+    const baseline = validateBaseline(
+      [
+        observation('amazon-ca', 'Amazon.ca', 64_999),
+        observation('walmart-ca', 'Walmart.ca', 65_999),
+      ],
+      { now: NOW },
+    );
+    renderWithTheme(<BaselineCard baseline={baseline} />);
+    expect(screen.getByText('Confirmé par plusieurs sources')).toBeTruthy();
+    // One label per contributing source, so two sources means two labels.
+    expect(screen.getAllByText('Directement du détaillant')).toHaveLength(2);
+  });
+});
+
+/* ================================================================== */
+/* SourceOutcomeList                                                  */
+/* ================================================================== */
+
+describe('SourceOutcomeList', () => {
+  it('says which sources are not configured rather than omitting them', () => {
+    renderWithTheme(
+      <SourceOutcomeList
+        outcomes={[
+          {
+            sourceId: 'amazon-ca',
+            displayName: 'Amazon.ca',
+            status: 'ok',
+            offerCount: 2,
+            reasonCode: null,
+          },
+          {
+            sourceId: 'walmart-ca',
+            displayName: 'Walmart.ca',
+            status: 'unsupported',
+            offerCount: 0,
+            reasonCode: 'baseline.source.notConfigured',
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText(/Amazon\.ca/)).toBeTruthy();
+    expect(screen.getByText(/Walmart\.ca/)).toBeTruthy();
+    expect(screen.getByText('Not set up on this build')).toBeTruthy();
+    expect(screen.getByText('2 listings')).toBeTruthy();
+  });
+
+  it('renders nothing when there are no sources', () => {
+    const { toJSON } = renderWithTheme(<SourceOutcomeList outcomes={[]} />);
+    expect(toJSON()).toBeNull();
   });
 });

@@ -301,6 +301,28 @@ export const matchTierSchema = z.enum([
   'similar_only',
 ]);
 
+/**
+ * How much weight an offer's origin earns in the baseline consensus.
+ *
+ * This is about *independence and directness*, not brand quality. A price read
+ * from the retailer's own feed is a primary observation; the same price seen
+ * through an aggregator is second-hand and may itself be stale or mis-attributed.
+ */
+export const sourceTrustSchema = z.enum([
+  /** Direct from the retailer's own API or licensed feed (Amazon.ca, Walmart.ca). */
+  'primary_retailer',
+  /** A search aggregator reporting someone else's listing (Google Shopping). */
+  'aggregator',
+  /** Open community data (Open Food Facts Open Prices). */
+  'community',
+  /** The user typed a price they can see. Authoritative for their intent. */
+  'user',
+  /** Bundled sample data. Never contributes to a real baseline. */
+  'demo',
+]);
+
+export type SourceTrust = z.infer<typeof sourceTrustSchema>;
+
 export const retailOfferSchema = z.object({
   id: uuidSchema,
   retailer: z.string(),
@@ -316,6 +338,13 @@ export const retailOfferSchema = z.object({
   /** i18n key explaining why this matched, e.g. `match.exactUpc`. */
   matchExplanationKey: z.string(),
   source: z.string(),
+  /**
+   * Stable identifier of the *source system*, distinct from `source` which may
+   * carry per-request metadata. Two offers sharing a `sourceId` are NOT
+   * independent corroboration of each other.
+   */
+  sourceId: z.string().default('unknown'),
+  sourceTrust: sourceTrustSchema.default('aggregator'),
   isDemoData: z.boolean(),
 });
 
