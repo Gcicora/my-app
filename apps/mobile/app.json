@@ -1,0 +1,68 @@
+{
+  "expo": {
+    "name": "BorderWorth",
+    "slug": "borderworth",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "borderworth",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "ca.borderworth.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "BorderWorth uses your camera to scan product barcodes and photograph shelf labels and price tags.",
+        "NSPhotoLibraryUsageDescription": "BorderWorth can read a product photo you choose from your library."
+      }
+    },
+    "android": {
+      "package": "ca.borderworth.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0E3A5C",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "permissions": ["android.permission.CAMERA"],
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0E3A5C",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 96
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "BorderWorth uses your camera to scan barcodes and photograph price labels."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "BorderWorth can read a product photo you choose from your library."
+        }
+      ],
+      "expo-secure-store",
+      "expo-localization",
+      "expo-web-browser"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "supabaseUrl": null,
+      "supabaseAnonKey": null
+    }
+  }
+}

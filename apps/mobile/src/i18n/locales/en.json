@@ -1,0 +1,689 @@
+{
+  "brand": {
+    "tagline": "Know what it really costs before you cross back."
+  },
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "done": "Done",
+    "back": "Back",
+    "next": "Next",
+    "retry": "Try again",
+    "close": "Close",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "add": "Add",
+    "remove": "Remove",
+    "optional": "optional",
+    "required": "required",
+    "loading": "Loading…",
+    "search": "Search",
+    "select": "Select",
+    "clear": "Clear",
+    "yes": "Yes",
+    "no": "No",
+    "unknown": "Unknown",
+    "notSet": "Not set",
+    "learnMore": "Learn more",
+    "showDetails": "Show calculation details",
+    "hideDetails": "Hide calculation details",
+    "demoData": "Demo data",
+    "offline": "Offline",
+    "approximate": "Approximate"
+  },
+  "tabs": {
+    "scan": "Scan",
+    "trip": "Trip",
+    "history": "History",
+    "settings": "Settings"
+  },
+  "scan": {
+    "title": "Is it worth it?",
+    "subtitle": "Scan, photograph, or type a price to find out.",
+    "scanBarcode": "Scan barcode",
+    "scanBarcodeHint": "Point your camera at the product's barcode",
+    "takePhoto": "Take a photo",
+    "takePhotoHint": "Photograph the product, shelf label, or price tag",
+    "enterManually": "Enter manually",
+    "enterManuallyHint": "Type the product and price yourself",
+    "noTripTitle": "Start a trip first",
+    "noTripBody": "BorderWorth tracks your personal exemption across everything you buy, so it needs to know when you left Canada.",
+    "createTrip": "Create a trip",
+    "activeTrip": "Active trip: {{name}}",
+    "recentScans": "Recent",
+    "tryDemo": "Try a demo scenario"
+  },
+  "barcode": {
+    "title": "Scan barcode",
+    "instruction": "Line the barcode up inside the frame.",
+    "permissionTitle": "Camera access needed",
+    "permissionBody": "BorderWorth needs your camera to scan barcodes. You can also type a barcode or enter the product manually.",
+    "grantPermission": "Allow camera",
+    "flashOn": "Turn flash on",
+    "flashOff": "Turn flash off",
+    "manualEntry": "Type barcode instead",
+    "manualBarcodeLabel": "Barcode number",
+    "manualBarcodePlaceholder": "e.g. 027242920217",
+    "lookUp": "Look up",
+    "scanning": "Looking up product…",
+    "notFound": "No product found for {{barcode}}",
+    "notFoundBody": "Add the details yourself and BorderWorth will still calculate the full cost.",
+    "manual": {
+      "required": "Enter the product details for barcode {{barcode}}."
+    },
+    "invalidFormat": "That doesn't look like a retail barcode. It should be 8 to 14 digits.",
+    "checksumWarning": "This barcode's check digit doesn't match. It may be a store-specific code.",
+    "cameraUnavailable": "No camera is available on this device.",
+    "cameraUnavailableBody": "Type the barcode number below, or enter the product manually.",
+    "warning": {
+      "crowdSourced": "Product data from {{source}} is contributed by volunteers. Please check the details.",
+      "fromCache": "Loaded from a saved lookup ({{storedAt}}).",
+      "confirmDetails": "Check the product details before calculating."
+    },
+    "error": {
+      "network": "Couldn't reach the product database.",
+      "timeout": "The lookup timed out.",
+      "httpStatus": "The product database returned an error ({{status}}).",
+      "noNetworkLayer": "Network access isn't available."
+    }
+  },
+  "photo": {
+    "title": "Photograph the product",
+    "instruction": "Capture the product, shelf label, sale sign, or price tag.",
+    "takePicture": "Take picture",
+    "chooseFromLibrary": "Choose from library",
+    "retake": "Retake",
+    "usePhoto": "Use this photo",
+    "cropTitle": "Check your photo",
+    "cropInstruction": "Make sure the price and product name are readable.",
+    "processing": "Reading the label…",
+    "confirmTitle": "Check what we read",
+    "confirmInstruction": "We only fill in what we could actually read. Correct anything that's wrong and fill in what's missing.",
+    "evidenceLabel": "Read from the image",
+    "notReadable": "Not readable",
+    "hintLabel": "What did you photograph?",
+    "hint": {
+      "product": "The product",
+      "shelf_label": "A shelf label",
+      "price_tag": "A price tag",
+      "sale_sign": "A sale sign",
+      "unknown": "Not sure"
+    },
+    "permissionTitle": "Camera access needed",
+    "permissionBody": "BorderWorth needs your camera to photograph products. You can also choose a photo from your library or enter details manually.",
+    "libraryPermissionBody": "BorderWorth needs access to your photos to read a product image.",
+    "imageDeleted": "The photo was deleted after processing.",
+    "notConfigured": "Photo reading isn't set up on this build.",
+    "notConfiguredBody": "Enter the product details manually instead — everything else works the same.",
+    "warning": {
+      "confirmFields": "Check every field before calculating.",
+      "confirmReceipt": "Check each receipt line before saving.",
+      "demoExtraction": "This is a sample extraction, not a real reading of your photo."
+    },
+    "error": {
+      "network": "Couldn't reach the photo-reading service.",
+      "timeout": "Reading the photo timed out.",
+      "rateLimited": "Too many photos in a short time. Wait a minute and try again.",
+      "imageTooLarge": "That image is too large.",
+      "unsupportedMimeType": "That image format isn't supported.",
+      "malformedResponse": "The photo reading came back incomplete ({{fields}}).",
+      "httpStatus": "The photo service returned an error ({{status}}).",
+      "noNetworkLayer": "Network access isn't available."
+    }
+  },
+  "manualEntry": {
+    "title": "Enter product",
+    "requiredSection": "Required",
+    "optionalSection": "Optional details",
+    "canadianSection": "Canadian comparison",
+    "productName": "Product name",
+    "productNamePlaceholder": "e.g. Quilted vest",
+    "usPrice": "U.S. price",
+    "usPriceHelp": "The shelf or sale price before tax",
+    "salePrice": "Sale price",
+    "salePriceHelp": "If it's on promotion",
+    "usState": "U.S. state",
+    "quantity": "Quantity",
+    "barcode": "Barcode",
+    "brand": "Brand",
+    "model": "Model number",
+    "retailer": "Store",
+    "zipCode": "ZIP code",
+    "zipCodeHelp": "Gets a more accurate local tax rate",
+    "taxOverride": "Local sales-tax rate",
+    "taxOverrideHelp": "If you know the exact rate, enter it as a percentage",
+    "category": "Category",
+    "packageSize": "Package size",
+    "packageSizePlaceholder": "e.g. 750 ml",
+    "countryOfOrigin": "Country of manufacture",
+    "countryOfOriginHelp": "Where it was made — not where you're buying it. This changes the duty.",
+    "canadianPrice": "Canadian price",
+    "canadianPriceHelp": "What the same item costs in Canada, before tax",
+    "canadianRetailer": "Canadian store",
+    "notes": "Notes",
+    "traveller": "Who's bringing it back?",
+    "accompanies": "It will be with me at the border",
+    "accompaniesHelp": "Goods claimed under the 24- and 48-hour exemptions must be with you.",
+    "calculate": "Calculate",
+    "errors": {
+      "nameRequired": "Enter a product name.",
+      "priceRequired": "Enter the U.S. price.",
+      "priceInvalid": "Enter a valid price, like 79.99.",
+      "priceNegative": "A price can't be negative.",
+      "salePriceAboveShelf": "The sale price can't be more than the regular price.",
+      "quantityInvalid": "Quantity must be a whole number of 1 or more.",
+      "stateRequired": "Choose the U.S. state.",
+      "taxRateInvalid": "Enter a tax rate between 0 and 25%.",
+      "canadianPriceInvalid": "Enter a valid Canadian price."
+    }
+  },
+  "result": {
+    "title": "Result",
+    "verdict": {
+      "BUY": "BUY",
+      "MAYBE": "MAYBE",
+      "SKIP": "SKIP",
+      "BLOCKED": "NOT SUPPORTED"
+    },
+    "verdictHint": {
+      "BUY": "Clearly cheaper than buying it in Canada.",
+      "MAYBE": "It could be cheaper, but something here is uncertain.",
+      "SKIP": "It isn't cheaper once everything is counted.",
+      "BLOCKED": "BorderWorth doesn't cover this kind of product."
+    },
+    "estimatedSaving": "Estimated saving",
+    "estimatedExtraCost": "Estimated extra cost",
+    "savingAmount": "{{amount}} ({{percent}}%)",
+    "noComparison": "No Canadian price yet",
+    "usAllIn": "All-in U.S. cost",
+    "canadianCost": "Canadian cost",
+    "exemptionImpact": "Personal exemption",
+    "confidence": "Confidence",
+    "confidenceBand": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "freshness": "Exchange rate from {{date}}",
+    "breakdown": "Calculation details",
+    "editAssumptions": "Edit assumptions",
+    "addToTrip": "Add to trip",
+    "addedToTrip": "Added to your trip",
+    "addCanadianPrice": "Add a Canadian price",
+    "searchCanadianPrice": "Search Canadian prices",
+    "sections": {
+      "usSide": "In the United States",
+      "conversion": "Converted to Canadian dollars",
+      "border": "At the border",
+      "canadianSide": "Buying it in Canada",
+      "comparison": "Comparison"
+    },
+    "lines": {
+      "shelfPrice": "Shelf price",
+      "discount": "Discount",
+      "taxableSubtotal": "Taxable subtotal",
+      "salesTax": "U.S. sales tax ({{rate}}%)",
+      "usCheckoutTotal": "U.S. checkout total",
+      "baseRate": "Bank of Canada rate",
+      "cardMarkup": "Card foreign-exchange fee",
+      "effectiveRate": "Rate you'll actually pay",
+      "convertedTotal": "Converted total",
+      "exemptAmount": "Covered by your exemption",
+      "dutiableAmount": "Amount that may be taxed",
+      "duty": "Estimated duty",
+      "importTaxes": "Estimated GST/HST",
+      "provincialTax": "Estimated {{label}}",
+      "surtax": "Estimated surtax",
+      "borderTotal": "Estimated border charges",
+      "allInTotal": "All-in U.S. cost",
+      "canadianShelf": "Canadian price",
+      "canadianTax": "Canadian sales tax",
+      "canadianTotal": "Canadian checkout total",
+      "savings": "You'd save",
+      "extraCost": "You'd pay extra"
+    },
+    "dutyRange": "Between {{low}} and {{high}}",
+    "dutyRangeHelp": "The exact duty depends on where the item was made and how it's classified.",
+    "quantityLine": "{{quantity}} × {{unitPrice}}",
+    "unitPrice": "{{price}} per {{unit}}"
+  },
+  "reason": {
+    "meetsAllThresholds": "This clears your savings thresholds with confident data.",
+    "noSavings": "The U.S. cost is the same or higher than buying it in Canada.",
+    "savingsBelowAmountThreshold": "You'd save less than your {{threshold}} minimum.",
+    "savingsBelowPercentThreshold": "You'd save less than your {{threshold}}% minimum.",
+    "goodPriceSmallSaving": "Good price, but not a large saving.",
+    "noCanadianComparison": "No Canadian price to compare against yet.",
+    "canadianComparisonNotExact": "The Canadian comparison may not be the exact model.",
+    "lowConfidence": "Some of this estimate is uncertain.",
+    "unknownCountryOfOrigin": "Country of manufacture is unknown, so duty may vary.",
+    "borderChargesUncertain": "Border charges could change this result.",
+    "approximateSalesTax": "The exact local U.S. sales-tax rate could not be confirmed.",
+    "exchangeRateStale": "The exchange rate hasn't been refreshed recently.",
+    "exchangeRateFallbackDate": "The exchange rate is from the most recent business day.",
+    "exemptionCliffTriggered": "This purchase pushes you past your C$200 exemption."
+  },
+  "exemption": {
+    "title": "Personal exemption",
+    "tier": {
+      "24h": "24-hour exemption — C$200 per traveller",
+      "48h": "48-hour exemption — C$800 per traveller",
+      "7d": "7-day exemption — C$800 per traveller",
+      "none": "No exemption — under 24 hours"
+    },
+    "allowance": "Allowance",
+    "used": "Used",
+    "remaining": "Remaining",
+    "declared": "Declared value",
+    "forfeited": "Exemption lost",
+    "duration": "Away for {{days}}d {{hours}}h {{minutes}}m",
+    "durationShort": "{{hours}}h {{minutes}}m",
+    "officerNotice": "A border officer makes the final decision. This is an estimate only.",
+    "receiptsReminder": "Keep your receipts and declare everything you bought.",
+    "warning": {
+      "noExemptionUnder24h": "You'll have been away less than 24 hours, so no personal exemption applies. Duty and taxes may apply to everything you bring back.",
+      "twentyFourHourCliffExceeded": "Going over C$200 removes the 24-hour exemption entirely — duty and taxes may then apply to the whole {{declared}}, not just the amount above C$200.",
+      "approachingTwentyFourHourCliff": "Only {{remaining}} left before you lose the C$200 exemption completely.",
+      "exemptionFullyUsed": "Your exemption is fully used. Anything more may be taxed.",
+      "singleItemExceedsAllowance": "{{item}} is worth more than one traveller's exemption. Exemptions can't be combined to cover a single item.",
+      "goodsMustAccompany": "{{item}} must be with you at the border to be included in this exemption.",
+      "unaccompaniedGoodsNeedDeclaration": "{{item}} isn't travelling with you. Report it to the CBSA when you arrive."
+    },
+    "cliffWarningTitle": "This would cost you your exemption"
+  },
+  "trip": {
+    "title": "Trip",
+    "noTrip": "No active trip",
+    "noTripBody": "Create a trip so BorderWorth can track your exemption as you shop.",
+    "create": "Create trip",
+    "edit": "Edit trip",
+    "name": "Trip name",
+    "namePlaceholder": "e.g. Burlington weekend",
+    "departure": "Left Canada",
+    "return": "Returning to Canada",
+    "departureHelp": "The exact time matters — the exemption is based on hours away, not dates.",
+    "province": "Province or territory of residence",
+    "statesVisited": "U.S. states visited",
+    "travellers": "Travellers",
+    "addTraveller": "Add traveller",
+    "travellerName": "Name",
+    "travellerKind": "Type",
+    "adult": "Adult",
+    "dependent": "Dependent",
+    "dependentNote": "Labels only — every traveller gets the same exemption.",
+    "cardMarkup": "Card foreign-exchange fee",
+    "basket": "Basket",
+    "emptyBasket": "Nothing added yet",
+    "emptyBasketBody": "Items you add from the Scan tab show up here with their exemption impact.",
+    "summary": "Trip summary",
+    "totalSpentUsd": "Total spent (USD)",
+    "totalSpentCad": "Total spent (CAD)",
+    "totalDeclared": "Total declared value",
+    "borderCharges": "Estimated border charges",
+    "canadianEquivalent": "Same items in Canada",
+    "tripSavings": "Estimated trip saving",
+    "itemsNeedingReview": "{{count}} item needs review",
+    "itemsNeedingReview_other": "{{count}} items need review",
+    "receiptStatus": "Receipt",
+    "hasReceipt": "Saved",
+    "noReceipt": "Missing",
+    "assignedTo": "For {{name}}",
+    "deleteTrip": "Delete this trip",
+    "deleteTripConfirm": "Delete this trip and everything in it? This can't be undone.",
+    "endTrip": "Mark as returned",
+    "exchangeSnapshot": "Rate used: {{rate}} (from {{date}})"
+  },
+  "review": {
+    "noCanadianPrice": "No Canadian price",
+    "unknownOrigin": "Unknown country of manufacture",
+    "approximateSalesTax": "Approximate sales-tax rate",
+    "dutyIsRange": "Duty is a range",
+    "noReceipt": "No receipt saved"
+  },
+  "offers": {
+    "title": "Canadian prices",
+    "subtitle": "Pick the one that matches what you're looking at.",
+    "selectOffer": "Use this price",
+    "selected": "Using this price",
+    "searching": "Searching Canadian prices…",
+    "noOffers": "No Canadian prices found",
+    "noOffersBody": "Enter a Canadian price yourself and BorderWorth will do the rest.",
+    "enterManually": "Enter a Canadian price",
+    "shipping": "+ {{amount}} shipping",
+    "freeShipping": "Free shipping",
+    "shippingUnknown": "Shipping unknown",
+    "normalizedNote": "Adjusted from {{originalSize}} to match your {{targetSize}}",
+    "unitPriceNote": "{{price}} per {{unit}}",
+    "availability": {
+      "in_stock": "In stock",
+      "out_of_stock": "Out of stock",
+      "unknown": "Availability unknown"
+    },
+    "notConfigured": "Canadian price search is unavailable. Enter a Canadian price manually."
+  },
+  "match": {
+    "exact_upc": "Exact barcode match",
+    "exact_model": "Exact model match",
+    "brand_title_size": "Same brand, title and size",
+    "brand_close_title": "Same brand, similar product",
+    "similar_only": "Similar product only",
+    "manual": "You entered this price"
+  },
+  "compare": {
+    "caution": {
+      "sizeNormalized": "Price adjusted for a different package size",
+      "sizeNotComparable": "Package sizes can't be compared directly",
+      "offerSizeUnknown": "This listing doesn't state a package size",
+      "targetSizeUnknown": "You haven't entered a package size",
+      "notExactModel": "This may not be the exact same model",
+      "outOfStock": "Currently out of stock",
+      "availabilityUnknown": "Stock status unknown",
+      "demoData": "Sample data, not a live price",
+      "shippingUnknown": "Shipping cost unknown"
+    }
+  },
+  "canadaPrice": {
+    "manual": {
+      "required": "Enter the Canadian price to compare against."
+    },
+    "noResults": "No Canadian listings found for {{product}}.",
+    "notConfigured": "Canadian price search is unavailable. Enter a Canadian price manually.",
+    "warning": {
+      "keywordMatch": "Matched on keywords — check that it's the same product.",
+      "verifyMatch": "Check that these listings are the same product."
+    },
+    "error": {
+      "network": "Couldn't reach the price search service.",
+      "httpStatus": "Price search returned an error ({{status}}).",
+      "noNetworkLayer": "Network access isn't available."
+    }
+  },
+  "tax": {
+    "manual": {
+      "required": "Enter the local sales-tax rate.",
+      "invalidRate": "{{rate}}% doesn't look like a valid sales-tax rate."
+    },
+    "warning": {
+      "stateAverage": "Using a typical {{state}} rate of {{typical}}%. Local rates there reach {{max}}%. Add a ZIP code or enter the exact rate for a precise total."
+    },
+    "error": {
+      "unknownState": "{{state}} isn't a state BorderWorth knows about.",
+      "network": "Couldn't reach the tax service.",
+      "httpStatus": "The tax service returned an error ({{status}}).",
+      "malformedResponse": "The tax service returned an unexpected response.",
+      "noNetworkLayer": "Network access isn't available."
+    }
+  },
+  "fx": {
+    "title": "Exchange rate",
+    "officialRate": "Bank of Canada reference rate",
+    "estimatedCardRate": "Estimated rate on your card",
+    "userEnteredRate": "Rate you entered",
+    "demoRate": "Sample rate",
+    "observationDate": "From {{date}}",
+    "markupLabel": "Card foreign-exchange fee",
+    "markupHelp": "Most Canadian credit cards add about 2.5%. Set it to 0 if your card has no foreign-transaction fee.",
+    "enterManualRate": "Enter a rate manually",
+    "manualRateLabel": "USD to CAD rate",
+    "refresh": "Refresh rate",
+    "manual": {
+      "required": "Enter the USD to CAD rate you want to use."
+    },
+    "warning": {
+      "mostRecentBusinessDay": "The exchange rate is from the most recent business day ({{date}}).",
+      "userEntered": "Using the rate you entered, not an official reference rate.",
+      "usingCachedRate": "Using a saved rate from {{date}} — you appear to be offline."
+    },
+    "error": {
+      "network": "Couldn't reach the Bank of Canada.",
+      "timeout": "The exchange-rate lookup timed out.",
+      "noObservation": "No recent exchange-rate observation is available.",
+      "httpStatus": "The exchange-rate service returned an error ({{status}}).",
+      "noNetworkLayer": "Network access isn't available."
+    }
+  },
+  "customs": {
+    "disclaimer": "This is an estimate, not a ruling. A border officer decides what you actually pay.",
+    "assumption": {
+      "originUnknown": "Country of manufacture is unknown, so duty could be anywhere from {{lowPercent}}% to {{highPercent}}%.",
+      "cusmaAssumed": "Made in a CUSMA country, so duty should be {{ratePercent}}%.",
+      "cusmaNotEligible": "Not made in a CUSMA country, so duty of {{lowPercent}}–{{highPercent}}% may apply.",
+      "mfnRangeApplied": "Duty for this category ranges from {{lowPercent}}% to {{highPercent}}%.",
+      "mayAttractSurtax": "Products in this category can be affected by special measures such as steel, aluminium or automotive surtaxes. Check the current rules — BorderWorth doesn't estimate those.",
+      "provincialTaxNotCollectedAtBorder": "Provincial tax isn't collected at the border for {{province}}.",
+      "zeroRatedGoods": "This category is normally zero-rated in Canada.",
+      "withinExemption": "This is within your personal exemption, so no duty or tax is expected."
+    }
+  },
+  "duty": {
+    "note": {
+      "clothing": "Clothing carries some of Canada's highest duty rates. Most clothing sold in the U.S. is made in Asia and does not qualify for duty-free CUSMA treatment.",
+      "footwear": "Footwear duty is high unless the shoes were made in the U.S., Canada or Mexico.",
+      "electronics": "Most consumer electronics enter Canada duty-free regardless of where they were made.",
+      "smallAppliances": "Duty varies by appliance type, and some are affected by steel or aluminium measures.",
+      "toys": "Most toys are duty-free, but some categories are not.",
+      "cosmetics": "Cosmetics are usually low-duty or duty-free.",
+      "household": "Household goods vary widely. Items containing steel or aluminium may face extra measures.",
+      "grocery": "Food duty varies enormously. Dairy, poultry and eggs can carry very high rates.",
+      "furniture": "Furniture duty depends on materials and origin.",
+      "automotive": "Non-safety-regulated accessories only. Parts may be affected by special measures.",
+      "books": "Books and printed media are duty-free."
+    }
+  },
+  "category": {
+    "blocked": {
+      "message": "This product category is not supported by BorderWorth. Consult the applicable official Canadian import rules.",
+      "detail": {
+        "alcohol": "Alcohol has its own allowances, duties and provincial rules.",
+        "tobacco": "Tobacco has its own allowances, duties and special stamping rules.",
+        "cannabis": "Bringing cannabis across the Canadian border is prohibited.",
+        "weapons": "Weapons are tightly controlled and may be prohibited.",
+        "ammunition": "Ammunition is tightly controlled and may be prohibited.",
+        "prescription_medication": "Prescription medication has specific import restrictions.",
+        "controlled_substances": "Controlled substances are prohibited.",
+        "gambling_products": "Gambling products are restricted.",
+        "vehicles": "Vehicle importation follows an entirely separate process."
+      }
+    },
+    "clothing": "Clothing",
+    "footwear": "Footwear",
+    "consumer_electronics": "Electronics",
+    "small_appliances": "Small appliances",
+    "toys_and_games": "Toys and games",
+    "cosmetics_personal_care": "Cosmetics and personal care",
+    "household_goods": "Household goods",
+    "grocery_packaged_food": "Grocery and packaged food",
+    "furniture_home_decor": "Furniture and home décor",
+    "automotive_accessories": "Automotive accessories",
+    "books_and_media": "Books and media",
+    "alcohol": "Alcohol",
+    "tobacco": "Tobacco",
+    "cannabis": "Cannabis",
+    "weapons": "Weapons",
+    "ammunition": "Ammunition",
+    "prescription_medication": "Prescription medication",
+    "controlled_substances": "Controlled substances",
+    "gambling_products": "Gambling products",
+    "vehicles": "Vehicles",
+    "unknown": "Not sure"
+  },
+  "province": {
+    "AB": "Alberta",
+    "BC": "British Columbia",
+    "MB": "Manitoba",
+    "NB": "New Brunswick",
+    "NL": "Newfoundland and Labrador",
+    "NS": "Nova Scotia",
+    "NT": "Northwest Territories",
+    "NU": "Nunavut",
+    "ON": "Ontario",
+    "PE": "Prince Edward Island",
+    "QC": "Quebec",
+    "SK": "Saskatchewan",
+    "YT": "Yukon"
+  },
+  "history": {
+    "title": "History",
+    "empty": "Nothing scanned yet",
+    "emptyBody": "Products you scan or enter show up here.",
+    "clearAll": "Clear history",
+    "clearConfirm": "Delete all saved scans? This can't be undone.",
+    "scanKind": {
+      "barcode": "Barcode",
+      "photo": "Photo",
+      "manual": "Manual",
+      "receipt": "Receipt"
+    }
+  },
+  "receipt": {
+    "title": "Scan receipt",
+    "instruction": "Photograph the whole receipt, flat and well lit.",
+    "confirmTitle": "Check the receipt",
+    "confirmInstruction": "Receipt scanning makes mistakes. Check each line before saving.",
+    "retailer": "Store",
+    "purchaseDate": "Date",
+    "lineItems": "Line items",
+    "subtotal": "Subtotal",
+    "salesTax": "Sales tax",
+    "total": "Total",
+    "matchToItem": "Match to a basket item",
+    "unmatched": "Not matched",
+    "saveReceipt": "Save receipt",
+    "confidence": "Confidence: {{value}}%",
+    "notConfigured": "Receipt scanning isn't set up on this build. Add receipt details manually."
+  },
+  "settings": {
+    "title": "Settings",
+    "sections": {
+      "preferences": "Preferences",
+      "calculation": "Calculation",
+      "data": "Data and privacy",
+      "about": "About"
+    },
+    "language": "Language",
+    "languageSystem": "Follow device",
+    "theme": "Appearance",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "Follow device",
+    "timeFormat": "Time format",
+    "timeFormat12h": "12-hour",
+    "timeFormat24h": "24-hour",
+    "province": "Province or territory",
+    "defaultState": "Default U.S. state",
+    "cardMarkup": "Card foreign-exchange fee",
+    "minSavings": "Minimum saving for BUY",
+    "minSavingsHelp": "Below this, BorderWorth says MAYBE instead of BUY.",
+    "minSavingsPercent": "Minimum saving percentage",
+    "demoMode": "Demo mode",
+    "demoModeHelp": "Uses sample data so you can try everything without setting up any services.",
+    "analytics": "Share anonymous usage data",
+    "analyticsHelp": "Off by default. Nothing is collected unless you turn this on.",
+    "reducedMotion": "Reduce motion",
+    "exchangeRate": "Exchange rate",
+    "deleteData": "Delete all local data",
+    "deleteDataHelp": "Removes every trip, scan and setting stored on this device.",
+    "deleteDataConfirm": "Delete everything stored on this device? This can't be undone.",
+    "deleteDataDone": "All local data has been deleted.",
+    "privacy": "Privacy",
+    "privacyBody": "BorderWorth works without an account. Your trips, scans and settings are stored on this device. Photos you take are sent to a secure service only to read the label, are never stored, and are deleted right after processing. Analytics is off unless you turn it on.",
+    "rulesVersion": "Rule version",
+    "rulesSource": "Rule sources",
+    "rulesVerified": "Last verified {{date}}",
+    "rulesUnverifiedWarning": "These rules were verified indirectly and should be re-checked against the official sources before you rely on them.",
+    "disclaimer": "BorderWorth gives estimates to help you shop. It is not legal or customs advice, and its border calculations are not binding. A border officer makes the final determination.",
+    "version": "Version {{version}}"
+  },
+  "demo": {
+    "title": "Demo scenarios",
+    "subtitle": "Every scenario uses clearly labelled sample data — never live prices.",
+    "load": "Load scenario",
+    "loaded": "Scenario loaded",
+    "scenario": {
+      "1": {
+        "title": "Quebec, 30 hours, clothing in Vermont",
+        "description": "US$79.99 vest, 30-hour trip. Vermont exempts clothing from sales tax.",
+        "expected": "A clear BUY, with no border charges because it's within the C$200 exemption."
+      },
+      "2": {
+        "title": "Basket under C$200",
+        "description": "Two items on a 30-hour trip, staying inside the exemption.",
+        "expected": "No border charges, and the exemption meter shows what's left."
+      },
+      "3": {
+        "title": "Basket crosses C$200",
+        "description": "Adding a second item pushes the basket over the 24-hour limit.",
+        "expected": "The whole basket becomes taxable — not just the amount above C$200."
+      },
+      "4": {
+        "title": "Ontario, 52 hours, US$499 electronics",
+        "description": "Headphones bought in New York on a 52-hour trip.",
+        "expected": "Within the C$800 exemption, but the Canadian price is actually competitive."
+      },
+      "5": {
+        "title": "British Columbia, same-day trip",
+        "description": "A quick cross-border run with no exemption at all.",
+        "expected": "Duty and taxes apply to everything, because the trip is under 24 hours."
+      },
+      "6": {
+        "title": "Exact barcode match",
+        "description": "The Canadian listing matches by barcode.",
+        "expected": "High confidence, and a verdict that can reach BUY."
+      },
+      "7": {
+        "title": "Similar but not exact match",
+        "description": "The Canadian listing is a different package size.",
+        "expected": "The price is normalized per litre and the verdict is capped at MAYBE."
+      },
+      "8": {
+        "title": "Unknown country of manufacture",
+        "description": "A jacket with no visible origin label.",
+        "expected": "Duty shown as a range, and the verdict drops to MAYBE."
+      },
+      "9": {
+        "title": "Offline manual entry",
+        "description": "Everything typed by hand with no network.",
+        "expected": "A complete result, with approximate inputs clearly marked."
+      },
+      "10": {
+        "title": "Restricted product category",
+        "description": "A bottle of whiskey.",
+        "expected": "BorderWorth refuses to give a verdict and points to the official rules."
+      }
+    }
+  },
+  "rules": {
+    "disclaimer": {
+      "estimateOnly": "All amounts are estimates, not guarantees.",
+      "officerDecides": "A border services officer makes the final determination.",
+      "originMatters": "Where a product was made — not where you bought it — determines the duty.",
+      "verifyBeforeRelease": "These rule tables were verified indirectly and must be re-checked against the official CBSA and CRA sources before production use."
+    }
+  },
+  "errors": {
+    "genericTitle": "Something went wrong",
+    "genericBody": "Try again, or enter the details manually.",
+    "offlineTitle": "You're offline",
+    "offlineBody": "Manual entry and your saved data still work. Lookups will retry when you're back online.",
+    "queuedForRetry": "Queued — this will retry when you're back online.",
+    "notFound": "Not found",
+    "screenNotFound": "That screen doesn't exist."
+  },
+  "a11y": {
+    "verdictBadge": "Verdict: {{verdict}}",
+    "savingsAnnouncement": "Estimated saving {{amount}}, {{percent}} percent",
+    "exemptionMeter": "{{used}} of {{allowance}} used, {{remaining}} remaining",
+    "closeSheet": "Close",
+    "expandSection": "Expand {{section}}",
+    "collapseSection": "Collapse {{section}}",
+    "demoBadge": "This is sample data, not a live price",
+    "offlineBadge": "You are offline",
+    "approximateBadge": "This value is approximate",
+    "warningIcon": "Warning",
+    "flashToggle": "Toggle camera flash",
+    "removeItem": "Remove {{name}} from your trip",
+    "selectTraveller": "Assign to {{name}}",
+    "loading": "Loading, please wait"
+  }
+}

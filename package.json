@@ -1,0 +1,47 @@
+{
+  "name": "borderworth",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BorderWorth \u2014 cross-border shopping decision assistant for Canadian residents shopping in the United States.",
+  "license": "MIT",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "start": "npm run start --workspace @borderworth/mobile",
+    "android": "npm run android --workspace @borderworth/mobile",
+    "ios": "npm run ios --workspace @borderworth/mobile",
+    "web": "npm run web --workspace @borderworth/mobile",
+    "test": "npm run test:unit && npm run test:mobile",
+    "test:unit": "vitest run",
+    "test:unit:watch": "vitest",
+    "test:mobile": "npm run test --workspace @borderworth/mobile",
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm run typecheck --workspace @borderworth/mobile",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"**/*.{ts,tsx,js,json,md,yml}\" && npm run sync:edge-schemas",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,json,md,yml}\"",
+    "audit:deps": "npm audit --omit=dev --audit-level=high",
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run check:secrets && npm run test",
+    "supabase:start": "supabase start",
+    "supabase:reset": "supabase db reset",
+    "supabase:functions": "supabase functions serve --env-file supabase/.env.local",
+    "sync:edge-schemas": "node scripts/sync-edge-schemas.mjs",
+    "check:secrets": "node scripts/check-no-secrets.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@types/node": "^22.10.0",
+    "eslint": "^9.39.0",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^16.5.0",
+    "prettier": "^3.6.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.46.0",
+    "vitest": "^3.2.4"
+  }
+}

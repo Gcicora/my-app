@@ -1,0 +1,9 @@
+node_modules
+dist
+.expo
+coverage
+android
+ios
+package-lock.json
+apps/mobile/assets
+supabase/functions/_shared/schemas.ts

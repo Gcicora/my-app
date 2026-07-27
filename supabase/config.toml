@@ -1,0 +1,60 @@
+# Supabase local development configuration for BorderWorth.
+project_id = "borderworth"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[inbucket]
+enabled = true
+port = 54324
+
+[storage]
+enabled = true
+# Product photos are NOT stored by default; this bucket exists only for images
+# the user explicitly chooses to keep.
+file_size_limit = "5MiB"
+
+[auth]
+enabled = true
+site_url = "borderworth://"
+additional_redirect_urls = ["borderworth://"]
+jwt_expiry = 3600
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+
+# Anonymous, local-first usage is the default. Every function below runs
+# without a signed-in user; verify_jwt is disabled so the app works before
+# authentication is enabled.
+[functions.vision-extract]
+verify_jwt = false
+
+[functions.receipt-extract]
+verify_jwt = false
+
+[functions.barcode-lookup]
+verify_jwt = false
+
+[functions.canada-price]
+verify_jwt = false
+
+[functions.us-tax]
+verify_jwt = false
+
+[functions.exchange-rate]
+verify_jwt = false
